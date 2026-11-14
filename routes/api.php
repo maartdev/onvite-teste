@@ -1,8 +1,15 @@
 <?php
 
 use App\Http\Controllers\SugestaoController;
+use App\Http\Controllers\PedidoController;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+// ROTAS PEDIDO
+Route::post('/pedidos', [PedidoController::class, 'criar']);
+
+// ROTAS SUGESTÕES
 
 Route::post('/sugestoes', [SugestaoController::class, 'criar']);
 

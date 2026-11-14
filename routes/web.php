@@ -4,6 +4,7 @@ use App\Http\Controllers\ConexaoCadastro;
 use App\Http\Controllers\ProdutoController;
 use Illuminate\Support\Facades\Route;
 
+<<<<<<< HEAD
 Route::redirect('/', '/login');
 Route::get('/login', [ConexaoCadastro::class, 'login'])->name('login');
 Route::post('/login', [ConexaoCadastro::class, 'entrar'])->name('login.entrar');
@@ -26,3 +27,28 @@ Route::post('/cadastro', [ConexaoCadastro::class, 'cadastrarCliente'])->name('ca
 
 
 
+=======
+use App\Http\Controllers\PedidoController;
+
+// Rotas da Navegação Principal -- Cabeçalho
+
+Route::get('/', function () {
+    return view('home');
+})->name('home');
+
+Route::get('/projetos', function () {
+    return view('projetos.index');
+})->name('projetos');
+
+// PEDIDOS
+
+Route::get('/personalizacao', function() {
+    return view('pedido');
+})->name('personalizacao');
+
+Route::post('/pedidos', [PedidoController::class, 'criar'])->name('pedidos.criar');
+
+Route::get('/sobrenos', function() {
+    return view('sobrenos');
+})->name('sobrenos');
+>>>>>>> 715c10dc4ddd4fccc32075dad46b9fa7db946c82
