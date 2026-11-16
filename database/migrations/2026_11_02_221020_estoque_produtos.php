@@ -3,7 +3,6 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-// add ... to ... table => Schema::table (alteração)
 
 return new class extends Migration
 {
@@ -12,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('sugestoes', function (Blueprint $table) {
-            $table->timestamp('liberada_em')->nullable();
+        Schema::table('produtos', function (Blueprint $table){
+            $table->integer('estoque')->default(0)->nullable();
         });
     }
 
@@ -22,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('sugestoes', function (Blueprint $table) {
-            $table->dropColumn('liberada_em');
+        Schema::table('produtos', function (Blueprint $table){
+            $table->dropColumn(['estoque']);
         });
     }
 };
