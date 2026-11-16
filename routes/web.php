@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\PedidoController;
+use App\Http\Controllers\SugestaoController;
 
 // Rotas da Navegação Principal -- Cabeçalho
 
@@ -25,3 +26,6 @@ Route::post('/pedidos', [PedidoController::class, 'criar'])->name('pedidos.criar
 Route::get('/sobrenos', function() {
     return view('sobrenos');
 })->name('sobrenos');
+
+Route::post('/sugestoes/do-pedido', [SugestaoController::class, 'criarDoPedido'])
+    ->name('sugestoes.criar-do-pedido');

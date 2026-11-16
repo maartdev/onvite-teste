@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pedido;
 use App\Models\Sugestao;
 use App\Models\Curtida;
 use App\Models\Deposito;
@@ -10,7 +11,7 @@ use Illuminate\Http\Request;
 
 class SugestaoController extends Controller
 {
-    public function criar(Request $request)
+    public function criar(Request $request) // Criar no fluxo API (MVP)
     {
         $dados = $request->validate([
             'pedido_id' => 'required|integer|exists:pedidos,id',
@@ -20,6 +21,31 @@ class SugestaoController extends Controller
         $sugestao = Sugestao::criarComCreditos($dados['pedido_id'], $dados['valor_pedido']);
 
         return response()->json($sugestao, 201);
+    }
+
+    public function criarDoPedido(Request $request) // Criar no Fluxo WEB
+    {
+        $dados = $request->validate([
+            'pedido_id' => 'required|integer|exists:pedidos,id',
+        ]);
+
+        if (! $request->boolean('disponivel'))
+            {
+                return redirect()->route('personalizacao');
+            }
+
+        $pedido = Pedido::findOrFail($dados['pedido_id']);
+        // TODO: Conferir se $pedido->cliente_id == auth()->id() quando houver login
+
+        if (Sugestao::where('pedido_id', $pedido->id)->exists())
+            {
+                return redirect()->route('personalizacao');
+            }
+
+        Sugestao::criarComCreditos($pedido->id, $pedido->valor_pedido);
+
+        return redirect()->route('personalizacao')
+            ->with('sucesso', 'Ideia enviada para análise!');
     }
 
     public function aprovar(Request $request, int $id)
