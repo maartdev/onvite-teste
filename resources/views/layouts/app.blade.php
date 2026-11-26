@@ -1,5 +1,3 @@
-<<<<<<< HEAD
-=======
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -15,7 +13,7 @@
 
             <div>
                 <a href="/">
-                    <img src="{{ asset('img/nanaborok-icon.png') }}" alt="Nana Borok Confecções" class="h-15">
+                    <img src="{{ asset('img/logo.png') }}" alt="Nana Borok Confecções" class="h-15">
                 </a>
             </div>
 
@@ -37,9 +35,20 @@
                         <x-heroicon-s-bell class="w-7 h-7 text-gray-500 hover:text-gray-700" />
                     </button>
 
-                    <button type="button" aria-label="Carrinho" class="cursor-pointer">
+                    <a href="{{ route('carrinho.index') }}" aria-label="Carrinho" class="relative">
                         <x-heroicon-s-shopping-cart class="w-7 h-7 text-gray-500 hover:text-gray-700" />
-                    </button>
+
+                        @php
+                            $qtdCarrinho = collect(session('carrinho', []))->sum('quantidade');
+                        @endphp
+
+                        @if ($qtdCarrinho > 0)
+                            <span class="absolute -right-2 -top-2 rounded-full bg-indigo-600 px-1.5 text-xs font-medium text-white">
+                                {{ $qtdCarrinho }}
+                            </span>
+                        @endif
+
+                    </a>
 
                     <button type="button" aria-label="Perfil" class="ml-4 cursor-pointer">
                         <img src="{{ asset('img/icone-perfil.jpg') }}" alt="" class="h-10 rounded-full">
@@ -52,11 +61,11 @@
         <nav aria-label="Menu principal">
             <ul class="flex items-center justify-center gap-20 border-b border-gray-300 py-3">
                 <li>
-                    <a href="{{ route('home') }}" @class(['text-2xl hover:text-indigo-600', 'font-medium text-indigo-600' => request()->routeIs('home')])>Home</a>
+                    <a href="{{ route('vitrine') }}" @class(['text-2xl hover:text-indigo-600', 'font-medium text-indigo-600' => request()->routeIs('home')])>Home</a>
                 </li>
 
                 <li>
-                    <a href="{{ route('projetos') }}" 
+                    <a href="{{ route('projetos') }}"
                     @class(['text-2xl hover:text-indigo-600', 'font-medium text-indigo-600' => request()->routeIs('projetos')])>
                         Projetos
                     </a>
@@ -93,4 +102,3 @@
     </main>
 </body>
 </html>
->>>>>>> 715c10dc4ddd4fccc32075dad46b9fa7db946c82

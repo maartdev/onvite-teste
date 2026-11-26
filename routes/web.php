@@ -1,10 +1,11 @@
 <?php
 
+use App\Http\Controllers\CarrinhoController;
 use App\Http\Controllers\ConexaoCadastro;
 use App\Http\Controllers\ProdutoController;
+use App\Http\Controllers\PedidoController;
 use Illuminate\Support\Facades\Route;
 
-<<<<<<< HEAD
 Route::redirect('/', '/login');
 Route::get('/login', [ConexaoCadastro::class, 'login'])->name('login');
 Route::post('/login', [ConexaoCadastro::class, 'entrar'])->name('login.entrar');
@@ -20,6 +21,16 @@ Route::get('/produtos', [ConexaoCadastro::class, 'produtos'])->name('adm.produto
 Route::get('/produto', [ConexaoCadastro::class, 'cadProduto'])->name('adm.cadProduto');
 
 Route::post('/produto', [Produtocontroller::class, 'cadastrarProduto'])->name('produtos.cadastrar');
+Route::get('/produto/{produto}', [ProdutoController::class, 'mostrar'])->name('produto.mostrar');
+
+Route::get('/pesquisa', [ConexaoCadastro::class, 'tela_pesquisa'])->name('tela.pesquisa');
+
+Route::get('/carrinho', [CarrinhoController::class, 'index'])->name('carrinho.index');
+Route::post('/carrinho', [CarrinhoController::class, 'adicionar'])->name('carrinho.adicionar');
+Route::patch('/carrinho/{chave}', [CarrinhoController::class, 'atualizar'])->name('carrinho.atualizar');
+Route::delete('/carrinho/{chave}', [CarrinhoController::class, 'remover'])->name('carrinho.remover');
+
+Route::get('/pagamento', [CarrinhoController::class, 'pagamento'])->name('pagamento');
 
 
 Route::get('/cadastro', [ConexaoCadastro::class, 'pagCadastro'])->name('cadastro');
@@ -27,14 +38,9 @@ Route::post('/cadastro', [ConexaoCadastro::class, 'cadastrarCliente'])->name('ca
 
 
 
-=======
-use App\Http\Controllers\PedidoController;
-
 // Rotas da Navegação Principal -- Cabeçalho
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+// Route::get('/', function () { return view('home');})->name('home');
 
 Route::get('/projetos', function () {
     return view('projetos.index');
@@ -51,4 +57,3 @@ Route::post('/pedidos', [PedidoController::class, 'criar'])->name('pedidos.criar
 Route::get('/sobrenos', function() {
     return view('sobrenos');
 })->name('sobrenos');
->>>>>>> 715c10dc4ddd4fccc32075dad46b9fa7db946c82

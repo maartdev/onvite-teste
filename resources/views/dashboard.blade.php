@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Onvit-e | Dashboard</title>
     <link rel="stylesheet" href="CSS/dashboard.css">
-    @vite('resources/css/dashboard.css');
+    @vite('resources/css/dashboard.css')
 
     <!-- Fontes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

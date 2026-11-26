@@ -15,11 +15,11 @@
             <img src="{{ asset('img/barra/logo.jpeg') }}" alt="Página inicial" width="60" height="60">
         </a>
 
-        <form class="search-box" role="search" action="/busca">
+        <form class="search-box" role="search" action="{{ route('tela.pesquisa') }}" method="GET">
             <button type="submit" aria-label="Pesquisar">
                 <img src="{{ asset('img/barra/lupa.png') }}" alt="" width="20" height="20">
             </button>
-            <input type="search" name="q" aria-label="Pesquisar produtos"
+            <input type="search" name="pesquisa" aria-label="Pesquisar produtos"
                 placeholder="Pesquisar produtos e muito mais...">
         </form>
 
@@ -27,7 +27,7 @@
             <button type="button" aria-label="Notificações">
                 <img src="{{ asset('img/barra/sino.png') }}" alt="" width="25" height="25">
             </button>
-            <a href="/carrinho" aria-label="Carrinho de compras">
+            <a href="{{ route('carrinho.index') }}" aria-label="Carrinho de compras">
                 <img src="{{ asset('img/barra/carrinho.png') }}" alt="" width="25" height="25">
             </a>
             <a href="/conta" aria-label="Minha conta">
@@ -39,7 +39,7 @@
     <nav class="menu-principal" aria-label="Menu principal">
         <a href="/">Home</a>
         <a href="/projetos">Projetos</a>
-        <a href="/personalize">Personalize sua roupa</a>
+        <a href="{{ route('personalizacao') }}">Personalize sua roupa</a>
         <a href="/sobre">Sobre nós</a>
     </nav>
 
@@ -90,7 +90,7 @@
                     @php $foto = $produto->imagens->firstWhere('principal', true) ?? $produto->imagens->first(); @endphp
 
                     <article class="produto">
-                        <a href="#">
+                        <a href="{{ route('produto.mostrar', $produto) }}">
                             <div class="foto">
                                 @if ($foto)
                                     <img src="{{ asset('storage/'.$foto->caminho) }}" alt="{{ $produto->nome_produto }}">

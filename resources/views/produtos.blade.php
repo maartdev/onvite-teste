@@ -34,12 +34,12 @@
 
         <nav class="menu">
 
-            <a href="#" class="menu-item">
+            <a href="{{ route('adm.dashboard') }}" class="menu-item">
                 <i data-lucide="house"></i>
                 <span>Início</span>
             </a>
 
-            <a href="#" class="menu-item active">
+            <a href="{{ route('adm.produtos') }}" class="menu-item active">
                 <i data-lucide="package"></i>
                 <span>Produtos</span>
             </a>

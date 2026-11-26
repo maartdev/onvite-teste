@@ -22,6 +22,7 @@ class ConexaoCadastro extends Controller{
         return view('cadastro_cliente');
     }
 
+
     public function dashboard(){
         return view('dashboard');
     }
@@ -34,6 +35,9 @@ class ConexaoCadastro extends Controller{
         return view('cadastro_produtos');
     }
 
+    public function tela_produto(){
+
+    }
 
 
     public function cadastrarCliente(Request $request){
@@ -96,6 +100,25 @@ class ConexaoCadastro extends Controller{
             ->get();
 
         return view('vitrine', compact('produtos'));
+    }
+
+    public function tela_pesquisa(Request $request){
+
+        $termo = trim($request->query('pesquisa', ''));
+
+        $produtos = Produto::with('imagens')
+            ->when($termo !== '', function ($query) use ($termo){
+                $query->where(function($pesquisa) use ($termo){
+                    $pesquisa->where('nome_produto', 'like', "%{$termo}%")
+                    ->orWhere('desc_produto', 'like', "%{$termo}%")
+                    ->orWhere('cor', 'like', "%{$termo}%");
+                });
+            })
+            ->orderByDesc('idproduto')
+            ->paginate(8)
+            ->withQueryString();
+
+        return view('tela_pesquisa', compact('produtos', 'termo'));
     }
 
     public function sair(Request $request){
