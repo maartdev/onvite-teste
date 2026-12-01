@@ -86,6 +86,7 @@
                             :dias="$projeto->diasRestantes()"
                             :percentual="$projeto->percentualMeta()"
                             :curtidas="$projeto->curtidas_count"
+                            :imagem="$projeto->pedido->estampa_img"
                         />
                     @endforeach
                 </div>

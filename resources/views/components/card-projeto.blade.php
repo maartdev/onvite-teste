@@ -1,7 +1,7 @@
-@props(['titulo', 'autor', 'dias', 'percentual', 'curtidas'])
+@props(['titulo', 'autor', 'dias', 'percentual', 'curtidas', 'imagem' => null])
 
 <div class='border border-gray-300 rounded-lg overflow-hidden'>
-    <img src="{{ asset('img/produtos/camiseta.png') }}" alt="Camiseta" class='w-full h-40 object-cover'>
+    <img src="{{ $imagem ? asset('storage/' . $imagem) : asset('img/produtos/camiseta.png') }}" alt="{{ $titulo }}" class='w-full h-40 object-cover'>
 
     <div class='h-1.5 bg-gray-300'>
         <div class='h-1.5 bg-blue-600' style="width: {{ min($percentual, 100) }}%"></div>
