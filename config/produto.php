@@ -3,6 +3,30 @@
 //a chave é o mesmo valor salvo no banco (cadastro do produto)
 
 return[
+
+    'frete' => 5.00,
+
+    'categorias' => [
+        'camisetas' => 'Camisetas',
+        'jalecos' => 'Jalecos',
+        'moletons' => 'Moletons',
+        'calcas' => 'Calças',
+        'bones' => 'Bonés',
+        'acessorios' => 'Acessórios'
+    ],
+
+    'tamanhos' => [
+        'PP',
+        'P',
+        'M',
+        'G',
+        'GG',
+        'G1',
+        'G2',
+        'G3',
+        'Babylook'
+    ],
+
     'cores'=>[
         'Branco'         => '#ffffff',
         'Preto'          => '#222222',

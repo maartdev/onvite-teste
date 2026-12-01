@@ -139,7 +139,7 @@
                         <span>R$ {{ number_format($total, 2, ',', '.') }}</span>
                     </div>
 
-                    <a href="{{ route('pagamento') }}" class="mt-6 w-full rounded-lg bg-indigo-600 px-6 py-3 font-medium text-white opacity-60">
+                    <a href="{{ route('pagamento') }}" class="mt-6 block w-full rounded-lg bg-indigo-600 px-6 py-3 text-center font-medium text-white hover:bg-indigo-700">
                         Finalizar compra
                     </a>
 

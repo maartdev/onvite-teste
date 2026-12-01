@@ -1,54 +1,13 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
+@extends('layouts.app')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+@section('titulo', $produto->nome_produto.' - NanaBorok')
+@section('sem_categorias', true)
 
-    <title>{{ $produto->nome_produto }} - NANABOROK</title>
-
-    <!-- CSS -->
+@section('pagina_css')
     @vite('resources/css/tela_produto.css')
-</head>
+@endsection
 
-<body>
-
-    <header>
-
-        <div class="topo">
-            <div class="logo">
-                <span>NANA</span>
-                <span>BOROK</span>
-            </div>
-            <div class="pesquisa">
-                <span>🔍</span>
-                <input
-                    type="text"
-                    placeholder="Pesquise produtos e muito mais..."
-                >
-            </div>
-            <div class="acoes">
-                <button>🔔</button>
-                <a href="{{ route('carrinho.index') }}" aria-label="Carrinho">🛒</a>
-                <button class="perfil">👤</button>
-            </div>
-
-        </div>
-        <nav class="menu">
-
-            <a href="#">Camisetas</a>
-            <a href="#">Jalecos</a>
-            <a href="#">Moletons</a>
-            <a href="#">Calças</a>
-            <a href="#">Bonés</a>
-            <a href="#">Acessórios</a>
-            <a href="#">Novidades</a>
-            <a href="#">Promoções</a>
-
-        </nav>
-
-    </header>
-
+@section('conteudo')
     <main>
 
             <form id="form-carrinho" action="{{ route('carrinho.adicionar') }}" method="POST" hidden>
@@ -534,11 +493,8 @@
     <script>
         document.querySelectorAll('input[name="cor"]').forEach(function (input){
             input.addEventListener('change', function(){
-                document.getElementById('cor-escolhida').textcontent = input.closest('label').title;
+                document.getElementById('cor-escolhida').textContent = input.closest('label').title;
             });
         });
     </script>
-
-</body>
-
-</html>
+@endsection

@@ -8,49 +8,16 @@
   --erro: #c62828;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
-
-body {
+.pagamento-container {
   font-family: "Lato", "Segoe UI", Roboto, Arial, sans-serif;
-  background: var(--fundo);
   color: var(--navy);
-  width: 100%;
-  min-height: 100vh;
-}
-
-a { color: inherit; text-decoration: none; }
-img { max-width: 100%; display: block; }
-button { font: inherit; cursor: pointer; }
-[hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
-
-.header {
-  display: flex;
-  align-items: center;
-  gap: 36px;
-  padding: 18px 48px;
   background: #fff;
-  border-bottom: 1px solid #8a8a8a;
+  min-height: 60vh;
+  padding: 16px 28px 28px;
 }
-.logo img { width: 90px; height: 90px; object-fit: contain; }
 
-.search-box {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 52px;
-  padding: 0 22px;
-  border: 1px solid var(--cinza);
-  border-radius: 28px;
-}
-.search-box input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 17px; background: transparent; }
-.search-box button { border: 0; background: none; display: flex; }
-.search-box button img { width: 28px; height: 28px; }
-.header-actions { display: flex; align-items: center; gap: 40px; margin-left: 28px; }
-.header-actions button { border: 0; background: none; display: flex; }
-.header-actions img { width: 38px; height: 38px; }
-.header-actions a:last-child img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; }
+.pagamento-container button { cursor: pointer; }
+.pagamento-container :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
 
 .container { background: #fff; min-height: calc(100vh - 85px); padding: 16px 28px 28px; }
 

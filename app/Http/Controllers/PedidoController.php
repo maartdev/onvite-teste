@@ -26,7 +26,7 @@ class PedidoController extends Controller
 
         $caminho = null;
         if ($request->hasFile('estampa')) {
-            $caminho = $request->file('estampa')->store('estampas', 'public');
+            $caminho = $request->file('estampa_img')->store('estampas', 'public');
         }
 
         $valor = Pedido::calcularValor(
@@ -36,7 +36,7 @@ class PedidoController extends Controller
         );
 
         $pedido = Pedido::create([
-            'cliente_id' => 1, // TODO: trocar por auth()->id() quando o login existir
+            'cliente_id' => auth()->id(), // TODO: trocar por auth()->id() quando o login existir
             'titulo_ideia' => $dados['titulo_ideia'],
             'gola' => $dados['gola'],
             'manga' => $dados['manga'],

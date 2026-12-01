@@ -19,41 +19,19 @@
     --raio: 8px;
 }
 
-/* ---------- Reset ---------- */
-
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
+main,
+.rodape{
     font-family: 'Lexend', 'Segoe UI', Arial, sans-serif;
     color: var(--marinho);
-    background: #fff;
-    line-height: 1.4;
 }
 
-h1, h2, h3, p {
-    margin: 0;
-}
-
-a {
-    color: inherit;
-    text-decoration: none;
-}
-
-img {
-    max-width: 100%;
-}
-
-button {
+main button,
+.rodape button{
     font-family: inherit;
     cursor: pointer;
 }
 
-:focus-visible {
+main :focus-visible{
     outline: 2px solid var(--azul);
     outline-offset: 2px;
 }
@@ -74,14 +52,6 @@ button {
    Cabeçalho
    ========================================================== */
 
-.topo {
-    display: flex;
-    align-items: center;
-    gap: 1.5rem;
-    padding: 0.8rem 2rem;
-    border-bottom: 1px solid var(--borda);
-}
-
 .logo {
     display: flex;
     flex-direction: column;
@@ -100,82 +70,6 @@ button {
     font-size: 1.05rem;
 }
 
-.pesquisa {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.35rem 0.9rem;
-    border: 1px solid #555;
-    border-radius: 999px;
-    background: #fff;
-}
-
-.pesquisa span {
-    font-size: 0.8rem;
-    filter: grayscale(1);
-}
-
-.pesquisa input {
-    flex: 1;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    font-family: inherit;
-    font-size: 0.8rem;
-    color: var(--marinho);
-}
-
-.pesquisa:focus-within {
-    border-color: var(--azul);
-    box-shadow: 0 0 0 2px rgba(58, 63, 214, 0.15);
-}
-
-.acoes {
-    display: flex;
-    align-items: center;
-    gap: 1.4rem;
-}
-
-.acoes button {
-    border: 0;
-    background: transparent;
-    padding: 0;
-    font-size: 1.1rem;
-    line-height: 1;
-    filter: grayscale(1) brightness(0.6);
-}
-
-/* Avatar circular (o emoji fica escondido, mas continua no HTML) */
-.acoes .perfil {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    font-size: 0;
-    filter: none;
-    background: linear-gradient(to bottom, #9fd0f2 0 58%, #7ab04d 58% 100%);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
-}
-
-.menu {
-    display: flex;
-    justify-content: space-around;
-    gap: 1rem;
-    padding: 0.8rem 2rem;
-    font-size: 0.85rem;
-    font-weight: 500;
-}
-
-.menu a {
-    color: var(--marinho);
-    padding: 0.1rem 0.2rem;
-    border-bottom: 2px solid transparent;
-    transition: border-color 0.15s;
-}
-
-.menu a:hover {
-    border-bottom-color: var(--azul);
-}
 
 /* ==========================================================
    Layout geral (main em grade)

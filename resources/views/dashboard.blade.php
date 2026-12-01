@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Onvit-e | Dashboard</title>
-    <link rel="stylesheet" href="CSS/dashboard.css">
     @vite('resources/css/dashboard.css')
 
     <!-- Fontes -->
@@ -29,7 +28,7 @@
 
         <nav class="menu">
 
-            <a href="#" class="menu-item active">
+            <a href="{{ route('adm.dashboard') }}" class="menu-item active">
                 <i data-lucide="house"></i>
                 <span>Início</span>
             </a>
@@ -74,7 +73,7 @@
 
                 <div class="profile-logo">
 
-                    <img src="IMG/logo.png"
+                    <img src="{{ asset('img/logo.png') }}"
                          alt="Logo NANABOROK">
 
                 </div>
@@ -95,22 +94,22 @@
         <section class="stats">
 
             <div class="stat-card">
-                <div class="stat-number">25</div>
+                <div class="stat-number">{{ str_pad($estatisticas['produtos_ativos'], 2, '0', STR_PAD_LEFT) }}</div>
                 <div class="stat-label">Produtos ativos</div>
             </div>
 
             <div class="stat-card">
-                <div class="stat-number">07</div>
+                <div class="stat-number">{{ str_pad($estatisticas['aprovacoes'], 2, '0', STR_PAD_LEFT) }}</div>
                 <div class="stat-label">Aprovações pendentes</div>
             </div>
 
             <div class="stat-card">
-                <div class="stat-number">09</div>
+                <div class="stat-number">{{ str_pad($estatisticas['vendas'], 2, '0', STR_PAD_LEFT) }}</div>
                 <div class="stat-label">Vendas no período</div>
             </div>
 
             <div class="stat-card">
-                <div class="stat-number">15</div>
+                <div class="stat-number">{{ str_pad($estatisticas['visitas'], 2, '0', STR_PAD_LEFT) }}</div>
                 <div class="stat-label">Visitas à vitrine</div>
             </div>
 
@@ -124,76 +123,24 @@
 
                 <div class="activity-list">
 
-                    <div class="activity">
+                    @forelse ($atividades as $atividade)
+                        <div class='activity'>
+                            <div class="activity-icon {{ $atividade['alerta'] ? 'warning' : '' }}">
+                                <i data-lucide="{{ $atividade['icone'] }}"></i>
+                            </div>
 
-                        <div class="activity-icon">
-                            <i data-lucide="shopping-cart"></i>
+                            <div class="activity-info">
+                                <strong>{{ $atividade['titulo'] }}</strong>
+                                <p>{{ $atividade['texto'] }}</p>
+                            </div>
+
+                            <span class="activity-time">{{ $atividade['quando']->locale('pt_BR')->diffForHumans() }}</span>
+
+                            <i data-lucide="chevron-right" class="arrow"></i>
                         </div>
-
-                        <div class="activity-info">
-                            <strong>Novo pedido recebido</strong>
-                            <p>Pedido #12345 realizado com sucesso.</p>
-                        </div>
-
-                        <span class="activity-time">Há 15 min</span>
-
-                        <i data-lucide="chevron-right" class="arrow"></i>
-
-                    </div>
-
-
-                    <div class="activity">
-
-                        <div class="activity-icon warning">
-                            <i data-lucide="triangle-alert"></i>
-                        </div>
-
-                        <div class="activity-info">
-                            <strong>Aprovação pendente</strong>
-                            <p>Produto "Camiseta Básica" aguarda sua revisão.</p>
-                        </div>
-
-                        <span class="activity-time">Há 1 h</span>
-
-                        <i data-lucide="chevron-right" class="arrow"></i>
-
-                    </div>
-
-
-                    <div class="activity">
-
-                        <div class="activity-icon">
-                            <i data-lucide="circle-check"></i>
-                        </div>
-
-                        <div class="activity-info">
-                            <strong>Produto atualizado</strong>
-                            <p>Informações do produto "Tênis Esportivo" foram alteradas.</p>
-                        </div>
-
-                        <span class="activity-time">Há 3 h</span>
-
-                        <i data-lucide="chevron-right" class="arrow"></i>
-
-                    </div>
-
-
-                    <div class="activity">
-
-                        <div class="activity-icon">
-                            <i data-lucide="clipboard-list"></i>
-                        </div>
-
-                        <div class="activity-info">
-                            <strong>Relatório disponível</strong>
-                            <p>Seu relatório de vendas do período está pronto.</p>
-                        </div>
-
-                        <span class="activity-time">Há 1 dia</span>
-
-                        <i data-lucide="chevron-right" class="arrow"></i>
-
-                    </div>
+                    @empty
+                        <p>Nenhuma atividade recente</p>
+                    @endforelse
 
                 </div>
 
@@ -203,7 +150,7 @@
 
                 <h2>Acesso rápido</h2>
 
-                <a href="#" class="quick-button">
+                <a href="{{ route('adm.cadProduto') }}" class="quick-button">
                     <i data-lucide="plus"></i>
                     <span>Adicionar produto</span>
                 </a>

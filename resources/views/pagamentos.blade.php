@@ -1,32 +1,15 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pagamento</title>
-@vite('resources/css/pagamentos.css')
-</head>
-<body>
-<header class="header">
-  <a href="{{ route('vitrine') }}" class="logo">
-    <img src="{{ asset('img/barra/logo.jpeg') }}" alt="Página inicial" width="60" height="60">
-  </a>
+@extends('layouts.app')
 
-  <form class="search-box" role="search" action="{{ route('tela.pesquisa') }}">
-    <button type="submit" aria-label="Pesquisar">
-      <img src="{{ asset('img/barra/lupa.png') }}" alt="" width="20" height="20">
-    </button>
-    <input type="search" name="pesquisa" aria-label="Pesquisar produtos" placeholder="Pesquisar produtos e muito mais...">
-  </form>
+@section('titulo', 'Pagamento')
+@section('sem_categorias', true)
 
-  <div class="header-actions">
-    <button type="button" aria-label="Notificações"><img src="{{ asset('img/barra/sino.png') }}" alt="" width="25" height="25"></button>
-    <a href="{{ route('carrinho.index') }}" aria-label="Carrinho de compras"><img src="{{ asset('img/barra/carrinho.png') }}" alt="" width="25" height="25"></a>
-    <a href="/conta" aria-label="Minha conta"><img src="{{ asset('img/barra/avatar.png') }}" alt="" width="25" height="25"></a>
-  </div>
-</header>
 
-<div class="container">
+@section('pagina_css')
+    @vite('resources/css/pagamentos.css')
+@endsection
+
+@section('conteudo')
+<div class="pagamento-container">
 
   <nav class="etapas" aria-label="Etapas da compra">
     <div class="etapa ativa" data-etapa="1"><div class="num">1</div><div class="nome">Dados da Entrega</div></div>
@@ -143,7 +126,7 @@
         </dl>
       </section>
 
-      <p class="erro" id="erro" role="alert" hidden></p>
+      <p class="erro" id="erro" role="alert" @if (! $errors->any()) hidden @endif>{{ $errors->first() }}</p>
     </div>
 
     <aside class="card resumo">
@@ -187,6 +170,21 @@
     </aside>
   </div>
 </div>
+
+<form id="form-finalizar" action="{{ route('compra.finalizar') }}" method="POST" hidden>
+    @csrf
+    <input type="hidden" name="nome">
+    <input type="hidden" name="email">
+    <input type="hidden" name="telefone">
+    <input type="hidden" name="cep">
+    <input type="hidden" name="estado">
+    <input type="hidden" name="cidade">
+    <input type="hidden" name="rua">
+    <input type="hidden" name="numero">
+    <input type="hidden" name="complemento">
+    <input type="hidden" name="bairro">
+    <input type="hidden" name="pagamento">
+</form>
 
 <script>
   const $ = id => document.getElementById(id);
@@ -233,8 +231,22 @@
   $("avancar").onclick = () => {
     if (!validar()) return;
     if (etapa < 3) irPara(etapa + 1);
-    else alert("Compra finalizada! (aqui entra a integração com o pagamento)");
+    else finalizar();
   };
+
+  function finalizar(){
+    const form = $("form-finalizar");
+
+    ["nome", "email", "telefone", "cep", "estado", "cidade", "rua", "numero", "complemento", "bairro"]
+      .forEach(campo => {form.elements[campo].value = $(campo).value.trim(); });
+
+    form.elements["pagamento"].value =
+      document.querySelector('input[name="pagamento"]:checked').value;
+
+    $("avancar").disabled = true;
+    form.submit();
+  }
+
   $("voltar").onclick = () => irPara(etapa - 1);
   document.querySelectorAll(".editar").forEach(b => b.onclick = () => irPara(+b.dataset.ir));
 
@@ -281,5 +293,4 @@
     e.target.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
   };
 </script>
-</body>
-</html>
+@endsection

@@ -28,7 +28,7 @@ public function pagamento(){
         }
     }
 
-    $frete = 5.00;
+    $frete = config('produto.frete');
 
     return view('pagamentos', $dados + [
         'frete' => $frete,

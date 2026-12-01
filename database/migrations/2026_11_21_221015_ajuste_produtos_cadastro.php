@@ -23,7 +23,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('prosutos', function (Blueprint $table){
+        Schema::table('produtos', function (Blueprint $table){
             $table->dropColumn(['categoria', 'destaque']);
         });
     }

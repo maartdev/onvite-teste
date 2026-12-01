@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Onvit-e</title>
+    <title>@yield('titulo', 'Onvit-e')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @yield('pagina_css')
 </head>
 <body class="bg-white text-slate-900">
     <header>
@@ -12,18 +13,18 @@
         <div aria-label="Ícones + Barra de Pesquisa" class="flex items-center gap-4 px-10">
 
             <div>
-                <a href="/">
+                <a href="{{ route('vitrine') }}">
                     <img src="{{ asset('img/logo.png') }}" alt="Nana Borok Confecções" class="h-15">
                 </a>
             </div>
 
             <div class="flex-1">
-                <form action="" method="get" role="search"
+                <form method="get" role="search" action="{{ route('tela.pesquisa') }}"
                     class="flex items-center gap-3 rounded-full border border-gray-400 px-4 py-2 focus-within:ring-2 focus-within:ring-indigo-500">
                     <button type="submit" aria-label="Pesquisar" class="cursor-pointer">
                         <x-heroicon-s-magnifying-glass class="w-5 h-5 text-gray-500 hover:text-gray-700" />
                     </button>
-                    <input id="search-input" type="text" name="q" placeholder="O que você procura?"
+                    <input id="search-input" type="text" name="pesquisa" placeholder="O que você procura?"
                         aria-label="Pesquisar produtos"
                         class="flex-1 focus:outline-none placeholder:text-gray-500 placeholder:font-medium">
                 </form>
@@ -85,20 +86,15 @@
         {{-- [3/3] | Ativar e Desativar (Execute isso ao menos se a condição for verdadeira) --}}
         @unless (View::hasSection('sem_categorias'))
             <nav aria-label="Categorias" class="flex items-center justify-center gap-30 text-gray-800">
-                <a href="#">Camisetas</a>
-                <a href="#">Jaquetas</a>
-                <a href="#">Moletons</a>
-                <a href="#">Calças</a>
-                <a href="#">Bermudas</a>
-                <a href="#">Acessórios</a>
-                <a href="#">Novidades</a>
-                <a href="#">Promoções</a>
+                @foreach (config('produto.categorias') as $valor => $nome)
+                    <a href="{{ route('tela.pesquisa', ['categoria' => [$valor]]) }}">{{ $nome }}</a>
+                @endforeach
+                <a href="{{ route('tela.pesquisa', ['ordenar' => 'recentes']) }}">Novidades</a>
             </nav>
         @endunless
     </header>
 
-    <main>
-        @yield('conteudo')
-    </main>
+    @yield('conteudo')
+
 </body>
 </html>

@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Onvit-e | Adicionar Produto</title>
+    <title>Onvit-e | {{ isset($produto) ? 'Editar Produto' : 'Adicionar Produto' }}</title>
 
     @vite('resources/css/cadastro_produtos.css')
 
@@ -22,6 +22,29 @@
 </head>
 
 <body>
+
+    @php
+        $categorias = config('produto.categorias');
+        $tamanhos = config('produto.tamanhos');
+        $cores = config('produto.cores');
+
+        $produto = $produto ?? null;
+        $editando = $produto !== null;
+
+        $temOld = session()->hasOldInput();
+
+        $tamanhosMarcados = $temOld
+            ? old('tamanho', [])
+            : ($editando ? array_filter(explode(',', (string) $produto->tamanho)) : []);
+
+        $coresMarcadas = $temOld
+            ? old('cor', [])
+            : ($editando ? array_filter(explode(',', (string) $produto->cor)) : []);
+
+        $destaqueMarcado = $temOld ? (bool) old('destaque') : ($editando && $produto->destaque);
+
+        $categoriaAtual = old('categoria', $produto->categoria ?? '');
+    @endphp
 
 <div class="dashboard">
 
@@ -63,9 +86,9 @@
 
             <div class="page-title">
 
-                <i data-lucide="plus"></i>
+                <i data-lucide="{{ $editando ? 'pencil' : 'plus' }}"></i>
 
-                <h1>Adicionar novo produto</h1>
+                <h1>{{ $editando ? 'Editar Produto' : 'Adicionar novo produto' }}</h1>
 
             </div>
 
@@ -107,8 +130,19 @@
             <div class="alert alert-success">{{ session('sucesso') }}</div>
         @endif
 
-        <form class="product-form" id="product-form" action="{{ route('produtos.cadastrar') }}" method="POST" enctype="multipart/form-data">
+        <form
+            class="product-form"
+            id="product-form"
+            action="{{ $editando ? route('produtos.atualizar', $produto) : route('produtos.cadastrar') }}"
+            method="POST"
+            enctype="multipart/form-data">
+
             @csrf
+
+            @if ($editando)
+                @method('PUT')
+            @endif
+
             <h2>Informações do produto</h2>
 
 
@@ -117,7 +151,33 @@
 
                 <div class="image-section">
 
-                    <label>Imagem do Produto</label>
+                    @if ($editando && $produto->imagens->count())
+                        <div class="imagens-atuais">
+                            <label>Imagens atuais</label>
+
+                            <div class="imagens-atuais-lista">
+                                @foreach ($produto->imagens as $imagem)
+                                    <div class="imagem-atual">
+                                        <img src="{{ asset('storage/'.$imagem->caminho) }}" alt="Imagem do Produto">
+
+                                        @if ($imagem->principal)
+                                            <span class="selo-principal">Principal</span>
+                                        @endif
+
+                                        <label class="remover-imagem">
+                                            <input type="checkbox" name="remover_imagens[]" value="{{ $imagem->idimagem }}">
+                                            Remover
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <small>As imagens novas são adicionadas às que voce mativer (Máximo de 5 no total)</small>
+
+                        </div>
+                    @endif
+
+                    <label>{{ $editando ? 'Adicionar imagens' : 'Imagem do Produto' }}</label>
 
                     <label for="product-image" class="upload-area">
 
@@ -196,7 +256,7 @@
                             type="text"
                             id="product-name"
                             name="nome_produto"
-                            value="{{ old('nome_produto') }}"
+                            value="{{ old('nome_produto', $produto->nome_produto ?? '') }}"
                             placeholder="Digite o nome do produto"
                             maxlength="45"
                             required
@@ -215,7 +275,7 @@
                             id="product-description"
                             name="desc_produto"
                             placeholder="Descreva o produto..."
-                        >{{ old('desc_produto') }}</textarea>
+                        >{{ old('desc_produto', $produto->desc_produto ?? '') }}</textarea>
 
                     </div>
 
@@ -231,21 +291,15 @@
                             required
                         >
 
-                            <option value="" disabled selected>
+                            <option value="" disabled {{ $categoriaAtual ? '' : 'selected' }}>
                                 Selecione uma categoria
                             </option>
 
-                            <option value="camisetas">Camisetas</option>
-
-                            <option value="jalecos">Jalecos</option>
-
-                            <option value="moletons">Moletons</option>
-
-                            <option value="calcas">Calças</option>
-
-                            <option value="bones">Bonés</option>
-
-                            <option value="acessorios">Acessórios</option>
+                            @foreach ($categorias as $valor => $nome)
+                                <option value="{{ $valor }}" {{ $categoriaAtual === $valor ? 'selected' : '' }}>
+                                    {{ $nome }}
+                                </option>
+                            @endforeach
 
                         </select>
 
@@ -264,7 +318,7 @@
                         type="number"
                         id="product-price"
                         name="preco"
-                        value="{{ old('preco') }}"
+                        value="{{ old('preco', $produto->preco ?? '') }}"
                         placeholder="0,00"
                         step="0.01"
                         min="0"
@@ -284,7 +338,7 @@
                         type="number"
                         id="product-stock"
                         name="estoque"
-                        value="{{ old('estoque') }}"
+                        value="{{ old('estoque', $produto->estoque ?? '') }}"
                         placeholder="Quantidade"
                         min="0"
                         required
@@ -306,7 +360,7 @@
                         >
 
                             <span class="selected-text">
-                                Selecione os tamanhos
+                                {{ count($tamanhosMarcados) ? implode(', ', $tamanhosMarcados) : 'Selecione os' }}
                             </span>
 
                             <i data-lucide="chevron-down"></i>
@@ -319,86 +373,17 @@
                             hidden
                         >
 
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="tamanho[]"
-                                    value="PP"
-                                >
-                                <span>PP</span>
-                            </label>
-
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="tamanho[]"
-                                    value="P"
-                                >
-                                <span>P</span>
-                            </label>
-
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="tamanho[]"
-                                    value="M"
-                                >
-                                <span>M</span>
-                            </label>
-
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="tamanho[]"
-                                    value="G"
-                                >
-                                <span>G</span>
-                            </label>
-
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="tamanho[]"
-                                    value="GG"
-                                >
-                                <span>GG</span>
-                            </label>
-
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="tamanho[]"
-                                    value="G1"
-                                >
-                                <span>G1</span>
-                            </label>
-
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="tamanho[]"
-                                    value="G2"
-                                >
-                                <span>G2</span>
-                            </label>
-
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="tamanho[]"
-                                    value="G3"
-                                >
-                                <span>G3</span>
-                            </label>
-
-                            <label>
-                                <input
-                                    type="checkbox"
-                                    name="tamanho[]"
-                                    value="Babylook"
-                                >
-                                <span>Babylook</span>
-                            </label>
+                            @foreach ($tamanhos as $tamanho)
+                                <label>
+                                    <input
+                                        type="checkbox"
+                                        name="tamanho[]"
+                                        value="{{ $tamanho }}"
+                                        {{ in_array($tamanho, $tamanhosMarcados) ? 'checked' : '' }}
+                                    >
+                                    <span>{{ $tamanho }}</span>
+                                </label>
+                            @endforeach
 
                         </div>
 
@@ -421,7 +406,7 @@
                         >
 
                             <span class="selected-text">
-                                Selecione as cores
+                                 {{ count($coresMarcadas) ? implode(', ', $coresMarcadas) : 'Selecione as cores' }}
                             </span>
 
                             <i data-lucide="chevron-down"></i>
@@ -433,214 +418,18 @@
                             id="color-options"
                             hidden
                         >
-                            <label title="Branco">
+
+                        @foreach ($cores as $nome => $hex)
+                            <label title="{{ str_replace('-', ' ', $nome) }}">
                                 <input
                                     type="checkbox"
                                     name="cor[]"
-                                    value="Branco"
+                                    value="{{ $nome }}"
+                                    {{ in_array($nome, $coresMarcadas) ? 'checked' : '' }}
                                 >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #ffffff"
-                                ></span>
+                                <span class="color-circle" style="--swatch: {{ $hex }}"></span>
                             </label>
-
-
-                            <label title="Preto">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Preto"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #222222"
-                                ></span>
-                            </label>
-
-
-                            <label title="Cinza">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Cinza"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #888888"
-                                ></span>
-                            </label>
-
-                            <label title="Amarelo">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Amarelo"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #ffed00"
-                                ></span>
-                            </label>
-
-
-                            <label title="Amarelo escuro">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Amarelo-escuro"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #f5a800"
-                                ></span>
-                            </label>
-
-
-                            <label title="Laranja">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Laranja"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #f58220"
-                                ></span>
-                            </label>
-
-
-                            <label title="Vermelho">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Vermelho"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #e31e24"
-                                ></span>
-                            </label>
-
-
-                            <label title="Rosa">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Rosa"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #ec78a8"
-                                ></span>
-                            </label>
-
-
-                            <label title="Rosa claro">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Rosa-claro"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #f6b8ce"
-                                ></span>
-                            </label>
-
-
-                            <label title="Roxo">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Roxo"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #7b3f98"
-                                ></span>
-                            </label>
-
-
-                            <label title="Azul claro">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Azul-claro"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #55c5e9"
-                                ></span>
-                            </label>
-
-
-                            <label title="Azul escuro">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Azul-escuro"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #164b9b"
-                                ></span>
-                            </label>
-
-
-                            <label title="Verde claro">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Verde-claro"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #8cc63e"
-                                ></span>
-                            </label>
-
-
-                            <label title="Verde escuro">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Verde-escuro"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #168443"
-                                ></span>
-                            </label>
-
-
-                            <label title="Marrom">
-                                <input
-                                    type="checkbox"
-                                    name="cor[]"
-                                    value="Marrom"
-                                >
-
-                                <span
-                                    class="color-circle"
-                                    style="--swatch: #8b5a2b"
-                                ></span>
-                            </label>
-
+                        @endforeach
 
                         </div>
 
@@ -661,6 +450,7 @@
                                 id="product-highlight"
                                 name="destaque"
                                 value="1"
+                                {{ $destaqueMarcado ? 'checked' : '' }}
                             >
 
                             <span class="slider"></span>
@@ -696,9 +486,9 @@
                     class="btn-publish"
                 >
 
-                    <i data-lucide="send"></i>
+                    <i data-lucide="{{ $editando ? 'save' : 'send' }}"></i>
 
-                    Publicar produto
+                    {{ $editando ? 'Salvar alterações' : 'Publicar produto' }}
 
                 </button>
 
@@ -918,53 +708,11 @@
         });
     });
 
-    document.getElementById("btn-cancel").addEventListener("click", function (){
-        if (confirm("Deseja cancelar o cadastro do produto?")){
-            window.location.href = "{{ route('adm.produtos') }}"
+    document.getElementById("btn-cancel").addEventListener("click", function(){
+        if(confirm("{{ $editando ? 'Deseja cancelar a edição do produto?' : 'Deseja cancelar o cadstro do produto?' }}")){
+            window.location.href = "{{ route('adm.produtos') }}";
         }
-    })
-
-    document.getElementById("btn-cancel").addEventListener(
-        "click",
-        function () {
-
-            const confirmar = confirm(
-                "Deseja cancelar o cadastro do produto?"
-            );
-
-            if (confirmar) {
-
-                document.getElementById("product-form").reset();
-
-                imagePreview.src = "";
-
-                imagePreview.style.display = "none";
-
-                uploadArea.classList.remove("has-image");
-
-                multiSelects.forEach(function (select) {
-
-                    select.querySelector(
-                        ".multi-select-options"
-                    ).hidden = true;
-
-                    select.querySelector(
-                        ".multi-select-button"
-                    ).setAttribute("aria-expanded", "false");
-
-                    select.querySelector(
-                        ".selected-text"
-                    ).textContent =
-                        select.id === "size-select"
-                            ? "Selecione os tamanhos"
-                            : "Selecione as cores";
-
-                });
-
-            }
-
-        }
-    );
+    });
 
     const productForm = document.getElementById("product-form");
 

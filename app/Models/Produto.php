@@ -24,7 +24,7 @@ class Produto extends Model
 
     public function imagens(): HasMany{
         return $this->hasMany(
-            ImagemProduto::class,
+            imagemProduto::class,
             'produtoId',
             'idproduto'
         );
