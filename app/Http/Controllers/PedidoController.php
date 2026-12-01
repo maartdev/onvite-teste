@@ -3,11 +3,12 @@
 namespace App\Http\Controllers; // namespace - define onde sua classe está localizada
 
 use App\Models\Pedido;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class PedidoController extends Controller
 {
-    public function criar(Request $request)
+    public function criar(Request $request): RedirectResponse
     {
         $dados = $request->validate([
             // 'cliente_id' => 'required|integer|exists:clientes,id',
@@ -16,8 +17,8 @@ class PedidoController extends Controller
             'manga' => 'required|string|in:sem_manga,manga_curta,manga_longa',
             'cor' => 'required|string|in:preto,branco,cinza,bege,vermelho,azul,azul_marinho,verde,amarelo,rosa,roxo,marrom',
             'estilo' => 'required|string|in:casual,esportivo,social,alternativo,streetwear,minimalista',
-            'estampa_img' => 'nullable|image|mimes:png,jpg,jpeg|max:5120', // 5120kb = 5mb
-            'estampa_pos' => 'required_with:estampa_img|nullable|string|in:peito_central,peito_esquerdo,peito_direito,frontal_completa,costas_central,nuca,manga',
+            'estampa' => 'nullable|image|mimes:png,jpg,jpeg|max:5120', // 5120kb = 5mb
+            'estampa_pos' => 'required_with:estampa|nullable|string|in:peito_central,peito_esquerdo,peito_direito,frontal_completa,costas_central,nuca,manga',
             'texto' => 'nullable|string|max:250',
             'qntd' => 'required|integer|min:1',
             'observacao' => 'required|string|max:250',
@@ -36,7 +37,7 @@ class PedidoController extends Controller
         );
 
         $pedido = Pedido::create([
-            'cliente_id' => 1, // TODO: trocar por auth()->id() quando o login existir
+            'cliente_id' => auth()->id(),
             'titulo_ideia' => $dados['titulo_ideia'],
             'gola' => $dados['gola'],
             'manga' => $dados['manga'],

@@ -8,7 +8,6 @@
 
     <title>Onvit-e | Produtos</title>
 
-    <link rel="stylesheet" href="CSS/produtos.css">
     @vite('resources/css/produtos.css')
 
     <!-- Fonte -->
@@ -34,12 +33,12 @@
 
         <nav class="menu">
 
-            <a href="#" class="menu-item">
+            <a href="{{ route('adm.dashboard') }}" class="menu-item">
                 <i data-lucide="house"></i>
                 <span>Início</span>
             </a>
 
-            <a href="#" class="menu-item active">
+            <a href="{{ route('adm.produtos') }}" class="menu-item active">
                 <i data-lucide="package"></i>
                 <span>Produtos</span>
             </a>
@@ -74,7 +73,7 @@
 
                 <div class="profile-logo">
 
-                    <img src="IMG/logo.png"
+                    <img src="{{ asset('img/logo.png') }}"
                          alt="Logo NANABOROK">
 
                 </div>
@@ -94,12 +93,14 @@
 
         <section class="toolbar">
 
-            <div class="filters">
+            <form class="filters" method="GET" action="{{ route('adm.produtos') }}">
 
                 <div class="search-box">
 
                     <input
                         type="search"
+                        name="busca"
+                        value="{{ $busca }}"
                         placeholder="Pesquisar produtos"
                         aria-label="Pesquisar produtos">
 
@@ -108,19 +109,18 @@
 
                 <div class="category-filter">
 
-                    <select aria-label="Filtrar por categoria">
+                    <select name="categoria" aria-label="Filtrar por categoria" onchange="this.form.submit()">
 
                         <option value="">Todas as categorias</option>
-                        <option value="camiseta">Camiseta</option>
-                        <option value="calca">Calça</option>
-                        <option value="jaleco">Jaleco</option>
-                        <option value="acessorios">Acessórios</option>
+                        @foreach (config('produto.categorias') as $valor => $nome)
+                            <option value="{{ $valor }}" {{ $categoria === $valor ? 'selected' : ''}}>{{ $nome }}</option>
+                        @endforeach
 
                     </select>
 
                 </div>
 
-            </div>
+            </form>
 
 
             <a href="{{ route('adm.cadProduto') }}" class="add-product">
@@ -156,290 +156,74 @@
 
                     <tbody>
 
-                        <tr>
-
-                            <td class="product-name">
-                                <strong>Camisa básica</strong>
-                                <span>Algodão premium</span>
-                            </td>
-
-                            <td>
-                                <span class="category-tag">Camiseta</span>
-                            </td>
-
-                            <td>R$ 89,90</td>
-
-                            <td>25</td>
-
-                            <td>
-                                <span class="status published">
-                                    ✓ Publicado
-                                </span>
-                            </td>
-
-                            <td>10/05/2026</td>
-
-                            <td class="actions">
-
-                                <a href="#">
-                                    <i data-lucide="pencil"></i>
-                                    Editar
-                                </a>
-
-                                <a href="#">
-                                    <i data-lucide="eye"></i>
-                                    Ver produto
-                                </a>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td class="product-name">
-                                <strong>Camiseta manga longa</strong>
-                                <span>Algodão premium</span>
-                            </td>
-
-                            <td>
-                                <span class="category-tag">Camiseta</span>
-                            </td>
-
-                            <td>R$ 89,90</td>
-
-                            <td>25</td>
-
-                            <td>
-                                <span class="status published">
-                                    ✓ Publicado
-                                </span>
-                            </td>
-
-                            <td>10/05/2026</td>
-
-                            <td class="actions">
-
-                                <a href="#">
-                                    <i data-lucide="pencil"></i>
-                                    Editar
-                                </a>
-
-                                <a href="#">
-                                    <i data-lucide="eye"></i>
-                                    Ver produto
-                                </a>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td class="product-name">
-                                <strong>Jaleco Listrado</strong>
-                                <span>Algodão premium</span>
-                            </td>
-
-                            <td>
-                                <span class="category-tag">Camiseta</span>
-                            </td>
-
-                            <td>R$ 89,90</td>
-
-                            <td>25</td>
-
-                            <td>
-                                <span class="status published">
-                                    ✓ Publicado
-                                </span>
-                            </td>
-
-                            <td>10/05/2026</td>
-
-                            <td class="actions">
-
-                                <a href="#">
-                                    <i data-lucide="pencil"></i>
-                                    Editar
-                                </a>
-
-                                <a href="#">
-                                    <i data-lucide="eye"></i>
-                                    Ver produto
-                                </a>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td class="product-name">
-                                <strong>Blusinha básica</strong>
-                                <span>Algodão premium</span>
-                            </td>
-
-                            <td>
-                                <span class="category-tag">Camiseta</span>
-                            </td>
-
-                            <td>R$ 89,90</td>
-
-                            <td>25</td>
-
-                            <td>
-                                <span class="status published">
-                                    ✓ Publicado
-                                </span>
-                            </td>
-
-                            <td>10/05/2026</td>
-
-                            <td class="actions">
-
-                                <a href="#">
-                                    <i data-lucide="pencil"></i>
-                                    Editar
-                                </a>
-
-                                <a href="#">
-                                    <i data-lucide="eye"></i>
-                                    Ver produto
-                                </a>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td class="product-name">
-                                <strong>Camisa listrada</strong>
-                                <span>Algodão premium</span>
-                            </td>
-
-                            <td>
-                                <span class="category-tag">Camiseta</span>
-                            </td>
-
-                            <td>R$ 89,90</td>
-
-                            <td>25</td>
-
-                            <td>
-                                <span class="status published">
-                                    ✓ Publicado
-                                </span>
-                            </td>
-
-                            <td>10/05/2026</td>
-
-                            <td class="actions">
-
-                                <a href="#">
-                                    <i data-lucide="pencil"></i>
-                                    Editar
-                                </a>
-
-                                <a href="#">
-                                    <i data-lucide="eye"></i>
-                                    Ver produto
-                                </a>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td class="product-name">
-                                <strong>Blusinha listrada</strong>
-                                <span>Algodão premium</span>
-                            </td>
-
-                            <td>
-                                <span class="category-tag">Camiseta</span>
-                            </td>
-
-                            <td>R$ 89,90</td>
-
-                            <td>25</td>
-
-                            <td>
-                                <span class="status published">
-                                    ✓ Publicado
-                                </span>
-                            </td>
-
-                            <td>10/05/2026</td>
-
-                            <td class="actions">
-
-                                <a href="#">
-                                    <i data-lucide="pencil"></i>
-                                    Editar
-                                </a>
-
-                                <a href="#">
-                                    <i data-lucide="eye"></i>
-                                    Ver produto
-                                </a>
-
-                            </td>
-
-                        </tr>
-
-
-                        <tr>
-
-                            <td class="product-name">
-                                <strong>Jaqueta Quadriculada</strong>
-                                <span>Algodão premium</span>
-                            </td>
-
-                            <td>
-                                <span class="category-tag">Camiseta</span>
-                            </td>
-
-                            <td>R$ 89,90</td>
-
-                            <td>25</td>
-
-                            <td>
-                                <span class="status published">
-                                    ✓ Publicado
-                                </span>
-                            </td>
-
-                            <td>10/05/2026</td>
-
-                            <td class="actions">
-
-                                <a href="#">
-                                    <i data-lucide="pencil"></i>
-                                    Editar
-                                </a>
-
-                                <a href="#">
-                                    <i data-lucide="eye"></i>
-                                    Ver produto
-                                </a>
-
-                            </td>
-
-                        </tr>
+                        @forelse ($produtos as $produto)
+                            <tr>
+                                <td class="product-name">
+                                    <strong>{{ $produto->nome_produto }}</strong>
+                                    <span>{{ str($produto->desc_produto ?? '')->limit(40) }}</span>
+                                </td>
+
+                                <td>
+                                    @if ($produto->categoria)
+                                        <span class="category-tag">
+                                            {{ config('produto.categorias')[$produto->categoria] ?? ucfirst($produto->categoria) }}
+                                        </span>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+
+                                <td>R$ {{ number_format($produto->preco, 2, ',', '.') }}</td>
+
+                                <td>{{ $produto->estoque }}</td>
+
+                                <td>
+                                    @if ($produto->estoque > 0)
+                                        <span class="status published">✓ Publicado</span>
+                                    @else
+                                        <span class="status out">✕ Sem estoque</span>
+                                    @endif
+                                </td>
+
+                                <td>{{ $produto->created_at?->format('d/m/y') ?? '-' }}</td>
+
+                                <td class="actions">
+                                    <a href="{{ route('adm.editarProduto', $produto) }}">
+                                        <i data-lucide="pencil"></i>
+                                        Editar
+                                    </a>
+                                </td>
+
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7">Nenhum produto encontrado.</td>
+                            </tr>
+                        @endforelse
 
                     </tbody>
 
                 </table>
 
             </div>
+
+            @if ($produtos->hasPages())
+                <nav class="paginacao-admin" aria-label="Paginação">
+                    @if ($produtos->onFirstPage())
+                        <span class="desativado">‹ Anterior</span>
+                    @else
+                        <a href="{{ $produtos->previousPageUrl() }}">‹ Anterior</a>
+                    @endif
+
+                    <span>Página {{ $produtos->currentPage() }} de {{ $produtos->lastPage() }}</span>
+
+                    @if ($produto->hasMorePages())
+                        <a href="{{ $produtos->nextPageUrl() }}">Próxima ›</a>
+                    @else
+                        <span class="desativado">Próxima ›</span>
+                    @endif
+                </nav>
+            @endif
 
         </section>
 

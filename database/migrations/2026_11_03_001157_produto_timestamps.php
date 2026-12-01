@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasColumn('produtos', 'created_at')) {
         Schema::table('produtos', function (Blueprint $table){
             $table->timestamps();
         });
+    }
     }
 
     /**

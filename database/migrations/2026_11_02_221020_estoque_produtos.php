@@ -11,9 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('produtos', function (Blueprint $table){
-            $table->integer('estoque')->default(0)->nullable();
-        });
+        if (! Schema::hasColumn('produtos', 'estoque')){
+            Schema::table('produtos', function (Blueprint $table){
+                $table->integer('estoque')->default(0)->nullable();
+            });
+        }
     }
 
     /**

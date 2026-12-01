@@ -1,61 +1,9 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="NanaBorok. - Camisetas, jalecos, moletons e muito mais.">
+@extends('layouts.app')
+
+@section('sem_categorias', true)
+
+@section('conteudo')
     @vite('resources/css/vitrine.css')
-    <title>NanaBorok.</title>
-    <link rel="stylesheet" href="./css/vitrine.css">
-</head>
-
-<body>
-    <header class="header">
-        <a href="/" class="logo">
-            <img src="{{ asset('img/barra/logo.jpeg') }}" alt="Página inicial" width="60" height="60">
-        </a>
-
-        <form class="search-box" role="search" action="/busca">
-            <button type="submit" aria-label="Pesquisar">
-                <img src="{{ asset('img/barra/lupa.png') }}" alt="" width="20" height="20">
-            </button>
-            <input type="search" name="q" aria-label="Pesquisar produtos"
-                placeholder="Pesquisar produtos e muito mais...">
-        </form>
-
-        <div class="header-actions">
-            <button type="button" aria-label="Notificações">
-                <img src="{{ asset('img/barra/sino.png') }}" alt="" width="25" height="25">
-            </button>
-            <a href="/carrinho" aria-label="Carrinho de compras">
-                <img src="{{ asset('img/barra/carrinho.png') }}" alt="" width="25" height="25">
-            </a>
-            <a href="/conta" aria-label="Minha conta">
-                <img src="{{ asset('img/barra/avatar.png') }}" alt="" width="25" height="25">
-            </a>
-        </div>
-    </header>
-
-    <nav class="menu-principal" aria-label="Menu principal">
-        <a href="/">Home</a>
-        <a href="/projetos">Projetos</a>
-        <a href="/personalize">Personalize sua roupa</a>
-        <a href="/sobre">Sobre nós</a>
-    </nav>
-
-    <nav class="categorias" aria-label="Categorias">
-        <ul>
-            <li><a href="/camisetas">Camisetas</a></li>
-            <li><a href="/jalecos">Jalecos</a></li>
-            <li><a href="/moletons">Moletons</a></li>
-            <li><a href="/calcas">Calças</a></li>
-            <li><a href="/bones">Bonés</a></li>
-            <li><a href="/acessorios">Acessórios</a></li>
-            <li><a href="/novidades">Novidades</a></li>
-            <li><a href="/promocoes">Promoções</a></li>
-        </ul>
-    </nav>
-
     <section class="hero">
         <div class="hero-texto">
             <h1>Sua vitrine,<br>do seu jeito!</h1>
@@ -90,7 +38,7 @@
                     @php $foto = $produto->imagens->firstWhere('principal', true) ?? $produto->imagens->first(); @endphp
 
                     <article class="produto">
-                        <a href="#">
+                        <a href="{{ route('produto.mostrar', $produto) }}">
                             <div class="foto">
                                 @if ($foto)
                                     <img src="{{ asset('storage/'.$foto->caminho) }}" alt="{{ $produto->nome_produto }}">
@@ -103,7 +51,7 @@
                         </a>
                     </article>
                 @empty
-                    <p>Nenhum produto cadastrado ainda.</p>
+                    <p>Nenhum produto em destaque no momento.</p>
                 @endforelse
             </div>
         </section>
@@ -202,5 +150,5 @@
             </div>
         </section>
     </footer>
-</body>
-</html>
+
+@endsection

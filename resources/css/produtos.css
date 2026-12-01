@@ -378,3 +378,27 @@ a {
 .actions a:hover {
     color: var(--dark-blue);
 }
+
+.status.out{
+    background: #fdecec;
+    color: #d64545;
+}
+
+.paginacao-admin{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 18px 0 4px;
+    font-size: 14px;
+    color: #5f6270;
+}
+
+.paginacao-admin a{
+    color: #16b9a9;
+    font-weight: 700;
+}
+
+.paginacao-admin .desativado{
+    opacity: 0.4;
+}

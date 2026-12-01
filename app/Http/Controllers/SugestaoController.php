@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Pedido;
-use App\Models\Sugestao;
 use App\Models\Curtida;
 use App\Models\Deposito;
-
+use App\Models\Pedido;
+use App\Models\Sugestao;
 use Illuminate\Http\Request;
 
 class SugestaoController extends Controller
@@ -29,18 +28,17 @@ class SugestaoController extends Controller
             'pedido_id' => 'required|integer|exists:pedidos,id',
         ]);
 
-        if (! $request->boolean('disponivel'))
-            {
-                return redirect()->route('personalizacao');
-            }
+        if (! $request->boolean('disponivel')) {
+            return redirect()->route('personalizacao');
+        }
 
         $pedido = Pedido::findOrFail($dados['pedido_id']);
-        // TODO: Conferir se $pedido->cliente_id == auth()->id() quando houver login
 
-        if (Sugestao::where('pedido_id', $pedido->id)->exists())
-            {
-                return redirect()->route('personalizacao');
-            }
+        abort_if((int) $pedido->cliente_id !== (int) auth()->id(), 403);
+
+        if (Sugestao::where('pedido_id', $pedido->id)->exists()) {
+            return redirect()->route('personalizacao');
+        }
 
         Sugestao::criarComCreditos($pedido->id, $pedido->valor_pedido);
 
@@ -52,31 +50,31 @@ class SugestaoController extends Controller
     {
         $sugestao = Sugestao::findOrFail($id);
 
-        if ($sugestao->status != 'pendente') 
-        {
+        if ($sugestao->status != 'pendente') {
             return response()->json(['erro' => 'Sugestão já foi avaliada'], 409);
         }
 
-            $dados = $request->validate([
+        $dados = $request->validate([
             'meta' => 'required|integer',
             'preco' => 'required|numeric',
-            ]);
+        ]);
 
-            $sugestao->meta = $dados['meta'];
-            $sugestao->preco = $dados['preco'];
-            $sugestao->status = 'aprovada';
-            $sugestao->prazo = now()->addDays(30);
-            $sugestao->data_publicacao = now();
-            $sugestao->save();
+        $sugestao->meta = $dados['meta'];
+        $sugestao->preco = $dados['preco'];
+        $sugestao->status = 'aprovada';
+        $sugestao->prazo = now()->addDays(30);
+        $sugestao->data_publicacao = now();
+        $sugestao->save();
 
-            return response()->json($sugestao, 200);
+        return response()->json($sugestao, 200);
     }
 
-    public function negar(int $id) {
+    public function negar(int $id)
+    {
         $sugestao = Sugestao::findOrFail($id);
 
         if ($sugestao->status != 'pendente') {
-            return response()->json(["erro" => "Sugestão já foi avaliada"], 409);
+            return response()->json(['erro' => 'Sugestão já foi avaliada'], 409);
         }
 
         $sugestao->status = 'negada';
@@ -85,14 +83,16 @@ class SugestaoController extends Controller
         return response()->json($sugestao, 200);
     }
 
-    public function listarSugestoes(string $status) {
+    public function listarSugestoes(string $status)
+    {
         $sugestoes = Sugestao::where('status', $status)->orderBy('data_publicacao', 'desc')->get();
 
         return response()->json($sugestoes, 200);
 
     }
 
-    public function curtida(Request $request, int $id) {
+    public function curtida(Request $request, int $id)
+    {
         $sugestao = Sugestao::findOrFail($id);
         $sugestaoId = $sugestao->id;
 
@@ -108,8 +108,7 @@ class SugestaoController extends Controller
 
             return response()->json(['mensagem' => 'sugestão descurtida'], 200);
 
-        } else 
-        {
+        } else {
             Curtida::create([
                 'cliente_id' => $clienteId,
                 'sugestao_id' => $sugestaoId,
@@ -119,17 +118,19 @@ class SugestaoController extends Controller
         }
     }
 
-    public function ranking() {
+    public function ranking()
+    {
         $sugestoes = Sugestao::where('status', 'aprovada')->withCount('curtidas')->orderBy('curtidas_count', 'desc')->get();
 
         return response()->json($sugestoes, 200);
     }
 
-    public function depositar(Request $request, int $id) {
+    public function depositar(Request $request, int $id)
+    {
         $sugestao = Sugestao::findOrFail($id);
 
         if ($sugestao->status != 'aprovada') {
-            return response()->json(["erro" => "Sugestão não foi aprovada"], 422);
+            return response()->json(['erro' => 'Sugestão não foi aprovada'], 422);
         }
 
         $dados = $request->validate([
@@ -138,7 +139,7 @@ class SugestaoController extends Controller
         ]);
 
         if ($dados['valor'] < ($sugestao->preco * 0.20)) {
-            return response()->json(["erro" => "Valor não atende os requisitos"], 422);
+            return response()->json(['erro' => 'Valor não atende os requisitos'], 422);
         } else {
             Deposito::create([
                 'cliente_id' => $dados['cliente_id'],
@@ -148,7 +149,7 @@ class SugestaoController extends Controller
 
             $disponivel = $sugestao->liberarMeta();
 
-            return response()->json(["mensagem" => "valor depositado", "disponibilidade" => $disponivel], 201);
+            return response()->json(['mensagem' => 'valor depositado', 'disponibilidade' => $disponivel], 201);
         }
     }
     

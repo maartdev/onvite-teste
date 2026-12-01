@@ -15,12 +15,16 @@ class Produto extends Model
         'preco',
         'estoque',
         'tamanho',
-        'cor'
+        'cor',
+        'categoria',
+        'destaque'
     ];
+
+    protected $casts = ['destaque' => 'boolean'];
 
     public function imagens(): HasMany{
         return $this->hasMany(
-            ImagemProduto::class,
+            imagemProduto::class,
             'produtoId',
             'idproduto'
         );
