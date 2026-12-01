@@ -2,7 +2,13 @@
 
 @section('sem_categorias', true)
 
+
+
 @section('conteudo')
+    @session('pedido_id')
+        <x-modal-pedido :pedido-id='$value' />
+    @endsession
+
     @session('sucesso')
         <p class='bg-green-100 text-green-800 p-3 rounded'>{{ $value }}</p>
     @endsession

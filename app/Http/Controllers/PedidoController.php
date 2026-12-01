@@ -35,7 +35,7 @@ class PedidoController extends Controller
             filled($dados['texto'] ?? null)
         );
 
-        Pedido::create([
+        $pedido = Pedido::create([
             'cliente_id' => 1, // TODO: trocar por auth()->id() quando o login existir
             'titulo_ideia' => $dados['titulo_ideia'],
             'gola' => $dados['gola'],
@@ -50,6 +50,6 @@ class PedidoController extends Controller
             'valor_pedido' => $valor,
         ]);
 
-        return redirect()->back()->with('sucesso', 'Pedido criado!');
+        return redirect()->back()->with('pedido_id', $pedido->id);
     }
 }
