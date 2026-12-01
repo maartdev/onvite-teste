@@ -153,13 +153,55 @@ class SugestaoController extends Controller
         }
     }
     
-    public function vitrine()
+    public function vitrine(Request $request)
     {
-        $projetos = Sugestao::where('status', 'aprovada')
-            ->with('pedido.cliente')
-            ->withCount('curtidas')
-            ->get();
+        $status = $request->input('status', []);
+        $meta = $request->input('meta', []);
+        $ordenar = $request->input('ordenar', 'relevantes');
 
-        return view('projetos.index', compact('projetos'));
+        $query = Sugestao::where('status', 'aprovada')
+            ->with('pedido.cliente')
+            ->withCount('curtidas');
+
+        if (in_array('aprovada', $status) && ! in_array('andamento', $status))
+            {
+                $query->whereNotNull('liberada_em');
+            }
+        
+        if (in_array('andamento', $status) && ! in_array('aprovada', $status))
+            {
+                $query->whereNull('liberada_em');
+            }
+
+        $projetos = $query->get();
+
+        if (! empty($meta))
+            {
+                $projetos = $projetos->filter(function ($projeto) use ($meta)
+                {
+                    $p = $projeto->percentualMeta();
+
+                    foreach ($meta as $faixa) {
+                        if ($faixa === '0-25' && $p < 25)   return true;
+                        if ($faixa === '25-50' && $p >= 25 && $p < 50)  return true;
+                        if ($faixa === '50-75' && $p >= 50 && $p < 75)  return true;
+                        if ($faixa === '75-100' && $p >= 75 && $p <= 100)   return true;
+                        if ($faixa === '100+' && $p > 100)  return true;
+                    }
+
+                    return false;
+                });
+            }
+
+        if ($ordenar === 'recentes')
+            {
+                $projetos = $projetos->sortByDesc('data_publicacao');
+            } elseif ($ordenar === 'antigos') {
+                $projetos = $projetos->sortBy('data_publicacao');
+            } else {
+                $projetos = $projetos->sortByDesc('curtidas_count');
+            }
+
+        return view('projetos.index', compact('projetos', 'status', 'meta', 'ordenar'));
     }
 }
