@@ -3,31 +3,37 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cliente;
-use App\Models\Produto;
 use App\Models\Compra;
+use App\Models\Produto;
 use App\Models\Sugestao;
 use App\Models\Visita;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
 
-class ConexaoCadastro extends Controller{
-
-    public function vitrine(){
+class ConexaoCadastro extends Controller
+{
+    public function vitrine(): View
+    {
         return view('vitrine');
     }
 
-    public function login(){
+    public function login(): View
+    {
         return view('login');
     }
 
-    public function pagCadastro(){
+    public function pagCadastro(): View
+    {
         return view('cadastro_cliente');
     }
 
-
-    public function dashboard(){
-       $estatisticas = [
+    public function dashboard(): View
+    {
+        $estatisticas = [
             'produtos_ativos' => Produto::where('estoque', '>', 0)->count(),
             'aprovacoes' => Sugestao::where('status', 'pendente')->count(),
             'vendas' => Compra::where('created_at', '>=', now()->subDays(30))->count(),
@@ -36,7 +42,7 @@ class ConexaoCadastro extends Controller{
 
         $atividades = collect();
 
-        foreach (Compra::latest()->take(5)->get() as $compra){
+        foreach (Compra::latest()->take(5)->get() as $compra) {
             $atividades->push([
                 'icone' => 'shopping-cart',
                 'alerta' => false,
@@ -46,7 +52,7 @@ class ConexaoCadastro extends Controller{
             ]);
         }
 
-        foreach (Sugestao::where('status', 'pendente')->latest()->take(5)->get() as $sugestao){
+        foreach (Sugestao::where('status', 'pendente')->latest()->take(5)->get() as $sugestao) {
             $atividades->push([
                 'icone' => 'triangle-alert',
                 'alerta' => true,
@@ -62,7 +68,7 @@ class ConexaoCadastro extends Controller{
             ->take(5)
             ->get();
 
-        foreach ($baixoEstoque as $produto){
+        foreach ($baixoEstoque as $produto) {
             $atividades->push([
                 'icone' => 'package',
                 'alerta' => true,
@@ -77,7 +83,8 @@ class ConexaoCadastro extends Controller{
         return view('dashboard', compact('estatisticas', 'atividades'));
     }
 
-    public function produtos(Request $request){
+    public function produtos(Request $request): View
+    {
         $busca = $request->query('busca');
         $busca = is_string($busca) ? trim($busca) : '';
 
@@ -94,20 +101,17 @@ class ConexaoCadastro extends Controller{
         return view('produtos', compact('produtos', 'busca', 'categoria'));
     }
 
-    public function cadProduto(){
+    public function cadProduto(): View
+    {
         return view('cadastro_produtos');
     }
 
-    public function tela_produto(){
-
-    }
-
-
-    public function cadastrarCliente(Request $request){
+    public function cadastrarCliente(Request $request): RedirectResponse
+    {
 
         $request->merge([
-        'cpf' => preg_replace('/\D/', '', $request->input('cpf', '')),
-        'telefone' => preg_replace('/\D/', '', $request->input('telefone', '')),
+            'cpf' => preg_replace('/\D/', '', $request->input('cpf', '')),
+            'telefone' => preg_replace('/\D/', '', $request->input('telefone', '')),
         ]);
 
         $dados = $request->validate([
@@ -129,17 +133,18 @@ class ConexaoCadastro extends Controller{
         return redirect('/')->with('Sucesso', 'Cadastro realizado com sucesso!!!');
     }
 
-    public function entrar(Request $request){
+    public function entrar(Request $request): RedirectResponse
+    {
 
         $dados = $request->validate([
             'email' => 'required|email',
-            'senha' => 'Required|string'
+            'senha' => 'Required|string',
         ]);
 
-        if(Auth::attempt(['email' => $dados['email'], 'password' => $dados['senha']])){
+        if (Auth::attempt(['email' => $dados['email'], 'password' => $dados['senha']])) {
             $request->session()->regenerate();
 
-            if (Auth::user()->adm === 'S'){
+            if (Auth::user()->adm === 'S') {
                 return redirect()->intended(route('adm.dashboard'));
             }
 
@@ -152,11 +157,12 @@ class ConexaoCadastro extends Controller{
 
     }
 
-    public function prodVitrine(){
+    public function prodVitrine(): View
+    {
 
         $ehAdmin = Auth::check() && Auth::user()->adm === 'S';
 
-        if (! $ehAdmin && ! session()->has('visita_registrada')){
+        if (! $ehAdmin && ! session()->has('visita_registrada')) {
             Visita::create(['pagina' => 'vitrine']);
             session(['visita_registrada' => true]);
         }
@@ -167,71 +173,60 @@ class ConexaoCadastro extends Controller{
             ->take(8)
             ->get();
 
+        // nenhum produto marcado como destaque: mostra os mais recentes
+        if ($produtos->isEmpty()) {
+            $produtos = Produto::with('imagens')
+                ->orderByDesc('idproduto')
+                ->take(8)
+                ->get();
+        }
+
         return view('vitrine', compact('produtos'));
     }
 
-    public function tela_pesquisa(Request $request){
+    public function tela_pesquisa(Request $request): View
+    {
 
-        $termo = trim($request->query('pesquisa', ''));
+        $termo = $request->query('pesquisa');
+        $termo = is_string($termo) ? trim($termo) : '';
 
         $query = Produto::with('imagens');
 
-        if ($termo !== ''){
-            $query->where(function ($pesquisa) use ($termo){
+        if ($termo !== '') {
+            $query->where(function ($pesquisa) use ($termo) {
                 $pesquisa->where('nome_produto', 'like', "%{$termo}%")
-                ->orWhere('desc_produto', 'like', "%{$termo}%")
-                ->orWhere('cor', 'like', "%{$termo}%");
+                    ->orWhere('desc_produto', 'like', "%{$termo}%")
+                    ->orWhere('cor', 'like', "%{$termo}%");
             });
         }
 
-        $categorias = (array) $request->query('categoria', []);
+        $categorias = $this->listaDeTextos($request->query('categoria', []));
 
-        if (!empty($categorias)){
+        if (! empty($categorias)) {
             $query->whereIn('categoria', $categorias);
         }
 
-        $tamanhos = (array) $request->query('tamanho', []);
+        $this->filtrarListaSeparadaPorVirgula($query, 'tamanho', $this->listaDeTextos($request->query('tamanho', [])));
+        $this->filtrarListaSeparadaPorVirgula($query, 'cor', $this->listaDeTextos($request->query('cor', [])));
 
-        if (!empty($tamanhos)){
-            $query->where(function($q) use ($tamanhos){
-                foreach ($tamanhos as $tamanho){
-                    $q->orWhereRaw(
-                        'FIND_IN_SET(?, tamanho)',
-                        [$tamanho]
-                    );
-                }
-            });
+        $precoMax = $request->query('preco_max');
+
+        if (is_numeric($precoMax)) {
+            $query->where('preco', '<=', (float) $precoMax);
         }
 
-        $cores = (array) $request->query('cor', []);
-
-        if (!empty($cores)){
-            $query->where(function ($q) use ($cores){
-                foreach ($cores as $cor){
-                    $q->orWhereRaw(
-                        'FIND_IN_SET(?, cor)',
-                        [$cor]
-                    );
-                }
-            });
-        }
-
-        if ($request->filled('preco_max')){
-            $query->where('preco', '<=', $request->preco_max);
-        }
-
-        if ($request->boolean('estoque')){
+        if ($request->boolean('estoque')) {
             $query->where('estoque', '>', 0);
         }
 
-        switch ($request->query('ordenar')){
+        switch ($request->query('ordenar')) {
             case 'menor_preco':
                 $query->orderBy('preco', 'asc');
                 break;
             case 'maior_preco':
                 $query->orderBy('preco', 'desc');
                 break;
-            case'recentes':
+            case 'recentes':
                 $query->orderByDesc('idproduto');
                 break;
             default:
@@ -248,7 +243,8 @@ class ConexaoCadastro extends Controller{
         return view('tela_pesquisa', compact('produtos', 'termo', 'precoMaximo'));
     }
 
-    public function sair(Request $request){
+    public function sair(Request $request): RedirectResponse
+    {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -256,5 +252,35 @@ class ConexaoCadastro extends Controller{
         return redirect()->route('login');
     }
 
-}
+    /**
+     * Mantém só os valores de texto de um parâmetro da URL (ignora arrays aninhados).
+     *
+     * @return array<int, string>
+     */
+    private function listaDeTextos(mixed $valor): array
+    {
+        return array_values(array_filter((array) $valor, fn ($item) => is_string($item) && $item !== ''));
+    }
 
+    /**
+     * Filtra uma coluna que guarda valores separados por vírgula (ex.: "P,M,G").
+     * Funciona em MySQL e SQLite, ao contrário de FIND_IN_SET.
+     *
+     * @param  array<int, string>  $valores
+     */
+    private function filtrarListaSeparadaPorVirgula(Builder $query, string $coluna, array $valores): void
+    {
+        if (empty($valores)) {
+            return;
+        }
+
+        $query->where(function (Builder $q) use ($coluna, $valores) {
+            foreach ($valores as $valor) {
+                $q->orWhere($coluna, $valor)
+                    ->orWhere($coluna, 'like', $valor.',%')
+                    ->orWhere($coluna, 'like', '%,'.$valor)
+                    ->orWhere($coluna, 'like', '%,'.$valor.',%');
+            }
+        });
+    }
+}

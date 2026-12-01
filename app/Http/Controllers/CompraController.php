@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Compra;
 use App\Models\Produto;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class CompraController extends Controller
 {
-    public function finalizar(Request $request)
+    public function finalizar(Request $request): RedirectResponse
     {
         $dados = $request->validate([
             'nome' => 'required|string|max:255',
@@ -41,9 +43,19 @@ class CompraController extends Controller
                 $linhas = [];
                 $subtotal = 0;
 
-                foreach ($carrinho as $item) {
-                    // trava o produto até o fim da transação, para não vender o mesmo estoque duas vezes
-                    $produto = Produto::whereKey($item['produto_id'])->lockForUpdate()->first();
+                // o mesmo produto pode estar em várias linhas (tamanhos/cores diferentes)
+                $quantidadePorProduto = collect($carrinho)
+                    ->groupBy('produto_id')
+                    ->map(fn ($itens) => $itens->sum('quantidade'));
+
+                // trava os produtos até o fim da transação, para não vender o mesmo estoque duas vezes
+                $produtos = Produto::whereKey($quantidadePorProduto->keys())
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('idproduto');
+
+                foreach ($quantidadePorProduto as $produtoId => $quantidadeTotal) {
+                    $produto = $produtos->get($produtoId);
 
                     if (! $produto) {
                         throw ValidationException::withMessages([
@@ -51,11 +63,15 @@ class CompraController extends Controller
                         ]);
                     }
 
-                    if ($item['quantidade'] > $produto->estoque) {
+                    if ($quantidadeTotal > $produto->estoque) {
                         throw ValidationException::withMessages([
                             'estoque' => 'Só há '.$produto->estoque.' unidade(s) de "'.$produto->nome_produto.'" em estoque.',
                         ]);
                     }
+                }
+
+                foreach ($carrinho as $item) {
+                    $produto = $produtos->get($item['produto_id']);
 
                     // o preço vem sempre do banco, nunca do navegador
                     $totalLinha = round($produto->preco * $item['quantidade'], 2);
@@ -101,7 +117,7 @@ class CompraController extends Controller
         return redirect()->route('compra.mostrar', $compra);
     }
 
-    public function mostrar(Compra $compra)
+    public function mostrar(Compra $compra): View
     {
         // cada cliente só vê as próprias compras
         abort_if((int) $compra->cliente_id !== (int) Auth::id(), 403);

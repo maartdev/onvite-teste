@@ -35,45 +35,45 @@
         <form class="grid" id="form-entrega" onsubmit="return false;">
           <div class="campo full">
             <label for="nome">Nome completo</label>
-            <input id="nome" type="text" placeholder="Digite seu nome completo" required>
+            <input id="nome" type="text" value="{{ old('nome') }}" placeholder="Digite seu nome completo" required>
           </div>
           <div class="campo">
             <label for="email">E-mail</label>
-            <input id="email" type="email" placeholder="seu@email.com" required>
+            <input id="email" type="email" value="{{ old('email') }}" placeholder="seu@email.com" required>
           </div>
           <div class="campo">
             <label for="telefone">Telefone</label>
-            <input id="telefone" type="tel" placeholder="(00) 00000-0000" required>
+            <input id="telefone" type="tel" value="{{ old('telefone') }}" placeholder="(00) 00000-0000" required>
           </div>
           <div class="campo">
             <label for="cep">CEP
               <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>
             </label>
-            <input id="cep" type="text" placeholder="00000-000" inputmode="numeric" maxlength="9" required>
+            <input id="cep" type="text" value="{{ old('cep') }}" placeholder="00000-000" inputmode="numeric" maxlength="9" pattern="\d{5}-\d{3}" title="Digite o CEP no formato 00000-000" required>
           </div>
           <div class="campo">
             <label for="estado">Estado</label>
-            <select id="estado" required><option value="">Selecione seu estado</option></select>
+            <select id="estado" data-antigo="{{ old('estado') }}" required><option value="">Selecione seu estado</option></select>
           </div>
           <div class="campo">
             <label for="cidade">Cidade</label>
-            <select id="cidade" required><option value="">Selecione sua cidade</option></select>
+            <select id="cidade" data-antigo="{{ old('cidade') }}" required><option value="">Selecione sua cidade</option></select>
           </div>
           <div class="campo">
             <label for="rua">Rua</label>
-            <input id="rua" type="text" placeholder="Digite o nome da rua" required>
+            <input id="rua" type="text" value="{{ old('rua') }}" placeholder="Digite o nome da rua" required>
           </div>
           <div class="campo">
             <label for="numero">Número</label>
-            <input id="numero" type="text" placeholder="123" required>
+            <input id="numero" type="text" value="{{ old('numero') }}" placeholder="123" required>
           </div>
           <div class="campo">
             <label for="complemento">Complemento (opcional)</label>
-            <input id="complemento" type="text" placeholder="Apartamento, bloco, etc.">
+            <input id="complemento" type="text" value="{{ old('complemento') }}" placeholder="Apartamento, bloco, etc.">
           </div>
           <div class="campo full">
             <label for="bairro">Bairro</label>
-            <input id="bairro" type="text" placeholder="Digite seu bairro" required>
+            <input id="bairro" type="text" value="{{ old('bairro') }}" placeholder="Digite seu bairro" required>
           </div>
         </form>
       </section>
@@ -89,10 +89,10 @@
         </div>
 
         <div class="pagamentos">
-          <label class="opcao"><input type="radio" name="pagamento" value="Cartão de crédito"> Cartão de crédito</label>
-          <label class="opcao"><input type="radio" name="pagamento" value="Pix"> Pix</label>
-          <label class="opcao"><input type="radio" name="pagamento" value="Boleto Bancário"> Boleto Bancário</label>
-          <label class="opcao"><input type="radio" name="pagamento" value="Nanacash"> Nanacash</label>
+          <label class="opcao"><input type="radio" name="pagamento" value="Cartão de crédito" @checked(old('pagamento') === 'Cartão de crédito')> Cartão de crédito</label>
+          <label class="opcao"><input type="radio" name="pagamento" value="Pix" @checked(old('pagamento') === 'Pix')> Pix</label>
+          <label class="opcao"><input type="radio" name="pagamento" value="Boleto Bancário" @checked(old('pagamento') === 'Boleto Bancário')> Boleto Bancário</label>
+          <label class="opcao"><input type="radio" name="pagamento" value="Nanacash" @checked(old('pagamento') === 'Nanacash')> Nanacash</label>
         </div>
 
         <form class="grid detalhe-pgto" id="det-cartao" hidden onsubmit="return false;">
@@ -262,6 +262,7 @@
     $("det-outros").textContent = avisos[r.value] || "";
     $("erro").hidden = true;
   });
+  document.querySelector('input[name="pagamento"]:checked')?.onchange();
 
   function preencherRevisao() {
     const v = id => $(id).value.trim();
@@ -277,16 +278,25 @@
   const IBGE = "https://servicodados.ibge.gov.br/api/v1/localidades/estados";
   fetch(IBGE + "?orderBy=nome").then(r => r.json()).then(lista => {
     lista.forEach(e => $("estado").add(new Option(e.nome, e.sigla)));
+
+    // volta com o estado/cidade preenchidos quando o servidor recusa o formulário
+    if ($("estado").dataset.antigo) {
+      $("estado").value = $("estado").dataset.antigo;
+      carregarCidades($("cidade").dataset.antigo);
+    }
   }).catch(() => {});
 
-  $("estado").onchange = () => {
+  function carregarCidades(cidadeSelecionada = "") {
     const uf = $("estado").value;
     $("cidade").length = 1;
     if (!uf) return;
     fetch(`${IBGE}/${uf}/municipios?orderBy=nome`).then(r => r.json()).then(lista => {
       lista.forEach(c => $("cidade").add(new Option(c.nome, c.nome)));
+      if (cidadeSelecionada) $("cidade").value = cidadeSelecionada;
     }).catch(() => {});
-  };
+  }
+
+  $("estado").onchange = () => carregarCidades();
 
   $("cep").oninput = e => {
     const d = e.target.value.replace(/\D/g, "").slice(0, 8);

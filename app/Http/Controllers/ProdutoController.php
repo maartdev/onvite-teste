@@ -3,14 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Produto;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class ProdutoController extends Controller
 {
-    public function cadastrarProduto(Request $request){
+    public function cadastrarProduto(Request $request): RedirectResponse
+    {
         $dados = $request->validate([
             'nome_produto' => 'required|string|max:45',
             'desc_produto' => 'required|string',
@@ -29,7 +31,7 @@ class ProdutoController extends Controller
 
         $caminhosSalvos = [];
 
-        try{
+        try {
 
             DB::beginTransaction();
 
@@ -41,10 +43,10 @@ class ProdutoController extends Controller
                 'estoque' => $dados['estoque'],
                 'tamanho' => implode(',', $dados['tamanho']),
                 'cor' => implode(',', $dados['cor']),
-                'destaque' => $request->boolean('destaque')
+                'destaque' => $request->boolean('destaque'),
             ]);
 
-            foreach ($request->file('imagens') as $index => $imagem){
+            foreach ($request->file('imagens') as $index => $imagem) {
                 $caminho = $imagem->store('produtos', 'public');
 
                 $caminhosSalvos[] = $caminho;
@@ -61,11 +63,11 @@ class ProdutoController extends Controller
                 ->route('adm.cadProduto')
                 ->with('sucesso', 'Produto cadastrado com sucesso!');
 
-        }catch(\Throwable $erro){
+        } catch (\Throwable $erro) {
 
             DB::rollback();
 
-            foreach ($caminhosSalvos as $caminho){
+            foreach ($caminhosSalvos as $caminho) {
                 Storage::disk('public')->delete($caminho);
             }
 
@@ -73,13 +75,15 @@ class ProdutoController extends Controller
         }
     }
 
-    public function editar(Produto $produto){
-    $produto->load('imagens');
+    public function editar(Produto $produto): View
+    {
+        $produto->load('imagens');
 
-    return view('cadastro_produtos', compact('produto'));
+        return view('cadastro_produtos', compact('produto'));
     }
 
-    public function atualizar(Request $request, Produto $produto){
+    public function atualizar(Request $request, Produto $produto): RedirectResponse
+    {
         $dados = $request->validate([
             'nome_produto' => 'required|string|max:45',
             'desc_produto' => 'required|string',
@@ -107,12 +111,12 @@ class ProdutoController extends Controller
 
         $total = $produto->imagens()->count() - $remover->count() + count($novas);
 
-        if ($total < 1){
+        if ($total < 1) {
             return back()->withInput()
                 ->withErrors(['imagens' => 'O produto precisa ter pelo menos uma imagem.']);
         }
 
-        if ($total > 5){
+        if ($total > 5) {
             return back()->withInput()
                 ->withErrors(['imagens' => 'O produto pode ter no máximo 5 imagens.']);
         }
@@ -120,7 +124,7 @@ class ProdutoController extends Controller
         $caminhosNovos = [];
         $caminhosApagar = $remover->pluck('caminho')->all();
 
-        try{
+        try {
 
             DB::beginTransaction();
 
@@ -135,11 +139,11 @@ class ProdutoController extends Controller
                 'destaque' => $request->boolean('destaque'),
             ]);
 
-            foreach ($remover as $imagem){
+            foreach ($remover as $imagem) {
                 $imagem->delete();
             }
 
-            foreach ($novas as $imagem){
+            foreach ($novas as $imagem) {
                 $caminho = $imagem->store('produtos', 'public');
 
                 $caminhosNovos[] = $caminho;
@@ -151,17 +155,17 @@ class ProdutoController extends Controller
             }
 
             // se a imagem principal foi removida, a mais antiga que sobrou assume
-            if (! $produto->imagens()->where('principal', true)->exists()){
+            if (! $produto->imagens()->where('principal', true)->exists()) {
                 $produto->imagens()->orderBy('idimagem')->first()->update(['principal' => true]);
             }
 
             DB::commit();
 
-        }catch(\Throwable $erro){
+        } catch (\Throwable $erro) {
 
             DB::rollBack();
 
-            foreach ($caminhosNovos as $caminho){
+            foreach ($caminhosNovos as $caminho) {
                 Storage::disk('public')->delete($caminho);
             }
 
@@ -169,7 +173,7 @@ class ProdutoController extends Controller
         }
 
         // os arquivos antigos só saem do disco depois que tudo foi salvo no banco
-        foreach ($caminhosApagar as $caminho){
+        foreach ($caminhosApagar as $caminho) {
             Storage::disk('public')->delete($caminho);
         }
 
@@ -178,7 +182,8 @@ class ProdutoController extends Controller
             ->with('sucesso', 'Produto atualizado com sucesso!');
     }
 
-    public function mostrar(Produto $produto){
+    public function mostrar(Produto $produto): View
+    {
         $produto->load('imagens');
 
         $recomendados = Produto::with('imagens')

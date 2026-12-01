@@ -62,7 +62,7 @@
         <nav aria-label="Menu principal">
             <ul class="flex items-center justify-center gap-20 border-b border-gray-300 py-3">
                 <li>
-                    <a href="{{ route('vitrine') }}" @class(['text-2xl hover:text-indigo-600', 'font-medium text-indigo-600' => request()->routeIs('home')])>Home</a>
+                    <a href="{{ route('vitrine') }}" @class(['text-2xl hover:text-indigo-600', 'font-medium text-indigo-600' => request()->routeIs('vitrine')])>Home</a>
                 </li>
 
                 <li>

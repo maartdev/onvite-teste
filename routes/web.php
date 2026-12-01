@@ -1,13 +1,12 @@
 <?php
 
 use App\Http\Controllers\CarrinhoController;
+use App\Http\Controllers\CompraController;
 use App\Http\Controllers\ConexaoCadastro;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\ProdutoController;
 use App\Http\Controllers\SugestaoController;
-use App\Http\Controllers\CompraController;
 use Illuminate\Support\Facades\Route;
-
 
 // ===== Login e cadastro =====
 Route::redirect('/', '/login');
@@ -31,18 +30,17 @@ Route::middleware('adm')->group(function () {
     Route::put('/produtos/{produto}', [ProdutoController::class, 'atualizar'])->name('produtos.atualizar');
 });
 
-//====Carrinho e pagamentos
+// ====Carrinho e pagamentos
 Route::get('/carrinho', [CarrinhoController::class, 'index'])->name('carrinho.index');
 Route::post('/carrinho', [CarrinhoController::class, 'adicionar'])->name('carrinho.adicionar');
 Route::patch('/carrinho/{chave}', [CarrinhoController::class, 'atualizar'])->name('carrinho.atualizar');
 Route::delete('/carrinho/{chave}', [CarrinhoController::class, 'remover'])->name('carrinho.remover');
 
-Route::middleware('auth')->group(function(){
+Route::middleware('auth')->group(function () {
     Route::get('/pagamento', [CarrinhoController::class, 'pagamento'])->name('pagamento');
     Route::post('/pagamento', [CompraController::class, 'finalizar'])->name('compra.finalizar');
     Route::get('/compras/{compra}', [CompraController::class, 'mostrar'])->name('compra.mostrar');
 });
-
 
 Route::get('/projetos', function () {
     return view('projetos.index');
@@ -54,13 +52,13 @@ Route::get('/sobrenos', function () {
 
 // ===== Pedidos e sugestões =====
 
-Route::get('/personalizacao', function () {
-    return view('pedido');
-})->name('personalizacao');
+Route::middleware('auth')->group(function () {
+    Route::get('/personalizacao', function () {
+        return view('pedido');
+    })->name('personalizacao');
 
-Route::post('/pedidos', [PedidoController::class, 'criar'])->name('pedidos.criar');
+    Route::post('/pedidos', [PedidoController::class, 'criar'])->name('pedidos.criar');
 
-Route::post('/sugestoes/do-pedido', [SugestaoController::class, 'criarDoPedido'])
-    ->name('sugestoes.criar-do-pedido');
-
-
+    Route::post('/sugestoes/do-pedido', [SugestaoController::class, 'criarDoPedido'])
+        ->name('sugestoes.criar-do-pedido');
+});

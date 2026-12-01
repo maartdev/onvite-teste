@@ -21,7 +21,7 @@
 
             <button
                 type="button"
-                onclick="window.location.href='ideia-produto.html'"
+                onclick="window.location.href='{{ route('personalizacao') }}'"
             >
                 &#128161; Envie uma Ideia!
             </button>
