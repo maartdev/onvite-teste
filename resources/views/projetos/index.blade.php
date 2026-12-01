@@ -29,7 +29,7 @@
                 <div class='space-y-2 py-3 border-b border-gray-300'>
                     <p class='text-sm font-bold text-blue-950'>Porcentagem da meta</p>
                     <label class='flex items-center gap-2 text-sm'>
-                        <input type="checkbox" name='meta[]' value='0-25' @checked(in_array('0-25', $meta)) ='size-4 accent-blue-700'>
+                        <input type="checkbox" name='meta[]' value='0-25' @checked(in_array('0-25', $meta)) class='size-4 accent-blue-700'>
                         Menos de 25%
                     </label>
 
