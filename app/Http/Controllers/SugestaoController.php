@@ -152,4 +152,13 @@ class SugestaoController extends Controller
         }
     }
     
+    public function vitrine()
+    {
+        $projetos = Sugestao::where('status', 'aprovada')
+            ->with('pedido.cliente')
+            ->withCount('curtidas')
+            ->get();
+
+        return view('projetos.index', compact('projetos'));
+    }
 }

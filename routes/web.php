@@ -12,9 +12,7 @@ Route::get('/', function () {
     return view('home');
 })->name('home');
 
-Route::get('/projetos', function () {
-    return view('projetos.index');
-})->name('projetos');
+Route::get('/projetos', [SugestaoController::class, 'vitrine'])->name('projetos');
 
 Route::get('/sobrenos', function () {
     return view('sobrenos');

@@ -61,4 +61,9 @@ class Pedido extends Model
 
         return round($valorTotal, 2);
     }
+
+    public function cliente()
+    {
+        return $this->belongsTo(Cliente::class);
+    }
 }

@@ -76,4 +76,26 @@ class Sugestao extends Model
         );
     }
 
+    public function percentualMeta(): float
+    {
+        if ($this->meta === null || $this->meta == 0)
+        {
+            return 0;
+        }
+
+        return $this->apoiantes() / $this->meta * 100;
+        
+    }
+
+        public function diasRestantes(): int
+    {
+        if ($this->prazo === null)
+        {
+            return 0;
+        }
+        
+        // early 
+        return max(0, (int) ceil(now()->floatDiffInDays($this->prazo, false))); // ceil retorna um arredondamento decimal
+        
+    }
 }
