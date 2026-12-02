@@ -62,4 +62,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/sugestoes/do-pedido', [SugestaoController::class, 'criarDoPedido'])
         ->name('sugestoes.criar-do-pedido');
+
+    Route::get('/projetos/detalhe-teste', function () {
+        return view('projetos.show');
+    });
 });
