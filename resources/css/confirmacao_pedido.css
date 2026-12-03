@@ -1,0 +1,345 @@
+/* Cabeçalho, reset e fonte base vêm do layouts.app (Tailwind).
+   Aqui fica só o estilo da página de confirmação. */
+
+.pagina-confirmacao {
+    width: 100%;
+    min-height: calc(100vh - 160px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 45px 20px;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    color: #203253;
+}
+
+.cartao-confirmacao {
+    position: relative;
+    width: 100%;
+    max-width: 694px;
+    min-height: 552px;
+    padding: 64px 35px 45px;
+    border: 2px solid #999;
+    border-radius: 15px;
+    background: #fff;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+.fechar {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    width: 42px;
+    height: 42px;
+    border: none;
+    background: transparent;
+    color: #444;
+    font-size: 45px;
+    font-weight: 200;
+    line-height: 1;
+}
+
+.cartao-confirmacao h1 {
+    margin-bottom: 32px;
+    color: #3c43df;
+    font-size: 30px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.icone-confirmacao {
+    width: 98px;
+    height: 98px;
+    border: 7px solid #3c43df;
+    border-radius: 50%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 18px;
+}
+
+.icone-confirmacao span {
+    color: #3c43df;
+    font-size: 65px;
+    font-weight: bold;
+    line-height: 1;
+}
+
+
+.mensagem-confirmacao {
+    margin-bottom: 39px;
+    color: #999;
+    font-size: 20px;
+    text-align: center;
+}
+
+
+.opcao-ideia {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+.opcao-ideia input {
+    width: 25px;
+    height: 25px;
+    flex-shrink: 0;
+    accent-color: #000;
+    cursor: pointer;
+}
+
+.opcao-ideia label {
+    color: #999;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.opcao-ideia strong {
+    font-weight: 700;
+}
+
+.recompensa {
+    width: 100%;
+    margin-top: 7px;
+    padding-left: 152px;
+    color: #efa51c;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.analise {
+    margin-top: 34px;
+    color: #999;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.btn-confirmar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 181px;
+    height: 48px;
+    padding: 0 24px;
+    margin-top: 31px;
+    border: none;
+    border-radius: 6px;
+    background: #3c43df;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    transition: background 0.2s ease;
+}
+
+.btn-confirmar:hover {
+    background: #2932c5;
+}
+
+footer {
+    width: 100%;
+    margin-top: 10px;
+    background: #fff;
+    color: #263653;
+}
+
+footer .beneficios {
+    width: calc(100% - 60px);
+    max-width: 1244px;
+    min-height: 130px;
+    margin: 0 auto;
+    padding: 22px 20px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    background: #f7f7fb;
+    border-radius: 12px;
+}
+
+.beneficios .beneficio {
+    min-width: 0;
+    min-height: 75px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.beneficios .beneficio:not(:last-child) {
+    border-right: 1px solid #e0e3ed;
+}
+
+.beneficios .beneficio-icone {
+    flex: 0 0 58px;
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #eceffd;
+    font-size: 27px;
+}
+
+.beneficios .beneficio-icone img {
+    display: block;
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
+.beneficios .beneficio h3 {
+    margin-bottom: 8px;
+    color: #405579;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.beneficios .beneficio p {
+    color: #777f8e;
+    font-size: 12px;
+    line-height: 19px;
+}
+
+footer .divisor-footer {
+    width: calc(100% - 60px);
+    max-width: 1244px;
+    margin: 25px auto 0;
+    border: none;
+    border-top: 1px solid #e2e4e9;
+}
+
+footer .links-footer {
+    width: calc(100% - 60px);
+    max-width: 1244px;
+    margin: 0 auto;
+    padding: 32px 5px 38px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 38px;
+    align-items: start;
+}
+
+.links-footer h3 {
+    margin-bottom: 22px;
+    color: #263653;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.links-footer ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.links-footer li {
+    margin-bottom: 15px;
+}
+
+.links-footer li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: #777f8e;
+    font-size: 12px;
+    line-height: 1.5;
+    transition: color 0.2s ease;
+}
+
+.links-footer li a:hover {
+    color: #4658cc;
+}
+
+.links-footer li a span {
+    flex: 0 0 auto;
+    color: #405579;
+    font-size: 21px;
+    line-height: 1;
+}
+
+footer .marca-footer {
+    width: 100%;
+    min-height: 130px;
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 35px;
+    background: #f6f6f6;
+}
+
+.marca-footer .logo-rodape {
+    flex: 0 0 160px;
+    width: 160px;
+    min-height: 85px;
+    padding-right: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid #d9dce4;
+}
+
+.marca-footer .logo-rodape img {
+    display: block;
+    width: 100%;
+    max-width: 135px;
+    max-height: 85px;
+    height: auto;
+    object-fit: contain;
+}
+
+.marca-footer .mensagem-marca h2 {
+    margin: 0 0 8px;
+    color: #263653;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.marca-footer .mensagem-marca p {
+    margin: 0;
+    color: #777f8e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+footer .barra-inferior {
+    width: 100%;
+    min-height: 20px;
+    padding: 9px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 13px;
+    background: #eef0fa;
+}
+
+.barra-inferior .seguranca-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.barra-inferior .separador-footer {
+    color: #c1c5d0;
+}
+
+.barra-inferior p {
+    margin: 0;
+    color: #777f8e;
+    font-size: 12px;
+}
