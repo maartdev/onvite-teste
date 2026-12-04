@@ -10,42 +10,7 @@
 </head>
 <body>
 
-    <header>
-        <div class="topo">
-            <div class="logo">
-                <img src="{{ asset('img/logo.png') }}" alt="Logo NANABOROK">
-            </div>
 
-            <div class="pesquisa">
-                <span>🔍</span>
-                <input type="text" placeholder="Pesquise produtos e muito mais...">
-            </div>
-
-            <div class="acoes">
-                <button type="button" aria-label="Notificações">🔔</button>
-                <button type="button" aria-label="Carrinho">🛒</button>
-                <button type="button" class="perfil" aria-label="Perfil">👤</button>
-            </div>
-        </div>
-
-        <nav class="menu-principal">
-            <a href="#">Home</a>
-            <a href="#">Projetos</a>
-            <a href="#" class="personalizar">Personalize sua roupa</a>
-            <a href="#">Sobre nós</a>
-        </nav>
-
-        <nav class="menu">
-            <a href="#">Camisetas</a>
-            <a href="#">Jalecos</a>
-            <a href="#">Moletons</a>
-            <a href="#">Calças</a>
-            <a href="#">Bonés</a>
-            <a href="#">Acessórios</a>
-            <a href="#">Novidades</a>
-            <a href="#">Promoções</a>
-        </nav>
-    </header>
 
     <main>
         <!-- APRESENTAÇÃO -->
@@ -126,33 +91,15 @@
                         e a
                         <a href="#">Política de Privacidade</a>
                     </label>
+
+                    <a href="{{ route('login') }}">Já tem uma conta? Faça login aqui!</a>
                 </div>
 
                 <button type="submit">Criar minha conta</button>
             </form>
         </section>
 
-        <!-- LOGIN TRADICIONAL -->
-        <section class="login">
-            <div class="login-intro">
-                <h1>Já possui uma conta?</h1>
-                <p>Faça seu login com e-mail e senha</p>
-            </div>
 
-            <form action="#" method="post">
-                <div>
-                    <label for="emailLogin">E-mail</label>
-                    <input type="email" id="emailLogin" name="emailLogin" autocomplete="email" required>
-                </div>
-
-                <div>
-                    <label for="senhaLogin">Senha</label>
-                    <input type="password" id="senhaLogin" name="senhaLogin" autocomplete="current-password" required>
-                </div>
-
-                <button type="submit">Entrar</button>
-            </form>
-        </section>
 
         <!-- LOGIN SOCIAL -->
         <aside class="login-social">
