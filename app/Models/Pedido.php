@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Pedido extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'cliente_id',
         'titulo_ideia',
@@ -22,9 +25,13 @@ class Pedido extends Model
     ];
 
     private const TAXA_FIXA = 40.00;          // cobrada uma vez por pedido (preparo da arte)
+
     private const PRECO_BASE = 50.00;         // camiseta sem personalização
+
     private const ADICIONAL_ESTAMPA = 15.00;  // acréscimo por unidade, se houver estampa
+
     private const ADICIONAL_TEXTO = 5.00;     // acréscimo por unidade, se houver texto
+
     private const PISO_UNITARIO = 40.00;      // preço mínimo por unidade: abaixo dele o vendedor perde dinheiro
 
     // [quantidade mínima => desconto], do maior mínimo para o menor

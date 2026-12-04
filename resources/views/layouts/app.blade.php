@@ -51,9 +51,9 @@
 
                     </a>
 
-                    <button type="button" aria-label="Perfil" class="ml-4 cursor-pointer">
+                    <a href="{{ route('perfil') }}" aria-label="Meu perfil" class="ml-4 cursor-pointer">
                         <img src="{{ asset('img/icone-perfil.jpg') }}" alt="" class="h-10 rounded-full">
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>

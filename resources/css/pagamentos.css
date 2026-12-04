@@ -94,6 +94,7 @@
 }
 .campo input::placeholder { color: #777; }
 .campo input:focus, .campo select:focus { outline: 0; border-color: var(--azul); box-shadow: 0 0 0 2px rgba(58, 63, 214, .15); }
+.cep-aviso { font-size: 12px; color: #6b7280; }
 
 .pagamentos { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 8px; }
 .opcao {

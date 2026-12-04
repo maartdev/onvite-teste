@@ -1,14 +1,17 @@
 @extends('layouts.app')
 
-@section('sem_categorias', true)
+@section('titulo', 'Vitrine - NANABOROK')
+
+@section('pagina_css')
+    @vite('resources/css/vitrine.css')
+@endsection
 
 @section('conteudo')
-    @vite('resources/css/vitrine.css')
     <section class="hero">
         <div class="hero-texto">
             <h1>Sua vitrine,<br>do seu jeito!</h1>
             <p>Encontre os produtos da NANABOROK<br>em um só lugar.</p>
-            <a href="/produtos" class="btn-hero">Ver produtos</a>
+            <a href="{{ route('tela.pesquisa') }}" class="btn-hero">Ver produtos</a>
         </div>
         <div class="hero-produtos">
             <img class="hp hp-camiseta" src="{{ asset('img/produtos/camiseta.png') }}" alt="Camiseta azul marinho">
@@ -19,7 +22,7 @@
 
     <main class="loja">
         <div class="cupom">
-            <img src="./imagens/icones/cupom.png" alt="" width="28" height="28">
+            <x-heroicon-s-ticket class="cupom-icone" aria-hidden="true" />
             <div>
                 <h3>10% OFF</h3>
                 <small>na primeira compra</small>
@@ -30,7 +33,7 @@
         <section class="destaques">
             <div class="destaques-topo">
                 <h2>Produtos em destaque</h2>
-                <a href="/produtos">Ver todos os produtos ↗</a>
+                <a href="{{ route('tela.pesquisa') }}">Ver todos os produtos ↗</a>
             </div>
 
             <div class="divProd">
@@ -42,6 +45,8 @@
                             <div class="foto">
                                 @if ($foto)
                                     <img src="{{ asset('storage/'.$foto->caminho) }}" alt="{{ $produto->nome_produto }}">
+                                @else
+                                    <img src="{{ asset('img/produtos/camiseta.png') }}" alt="{{ $produto->nome_produto }}">
                                 @endif
                             </div>
 
@@ -61,7 +66,7 @@
         <section class="beneficios">
             <div class="beneficio">
                 <div class="beneficio-icone">
-                    <img src="./imagens/icones/entrega.png" alt="">
+                    <x-heroicon-s-truck aria-hidden="true" />
                 </div>
                 <div>
                     <h3>Entrega rápida</h3>
@@ -71,7 +76,7 @@
 
             <div class="beneficio">
                 <div class="beneficio-icone">
-                    <img src="./imagens/icones/brasil.png" alt="">
+                    <img src="{{ asset('img/bandeira_brasil.png') }}" alt="">
                 </div>
                 <div>
                     <h3>Para todo o Brasil</h3>
@@ -81,7 +86,7 @@
 
             <div class="beneficio">
                 <div class="beneficio-icone">
-                    <img src="./imagens/icones/escudo.png" alt="">
+                    <x-heroicon-s-shield-check aria-hidden="true" />
                 </div>
                 <div>
                     <h3>Compra segura</h3>
@@ -96,53 +101,50 @@
             <div>
                 <h3>Categorias</h3>
                 <ul>
-                    <li><a href="/camisetas">Camisetas <span>›</span></a></li>
-                    <li><a href="/jalecos">Jalecos <span>›</span></a></li>
-                    <li><a href="/moletons">Moletons <span>›</span></a></li>
-                    <li><a href="/calcas">Calças <span>›</span></a></li>
-                    <li><a href="/bones">Bonés <span>›</span></a></li>
-                    <li><a href="/acessorios">Acessórios <span>›</span></a></li>
-                    <li><a href="/novidades">Novidades <span>›</span></a></li>
-                    <li><a href="/promocoes">Promoções <span>›</span></a></li>
+                    @foreach (config('produto.categorias') as $valor => $nome)
+                        <li><a href="{{ route('tela.pesquisa', ['categoria' => [$valor]]) }}">{{ $nome }} <span>›</span></a></li>
+                    @endforeach
+                    <li><a href="{{ route('tela.pesquisa', ['ordenar' => 'recentes']) }}">Novidades <span>›</span></a></li>
+                    <li><a href="#">Promoções <span>›</span></a></li>
                 </ul>
             </div>
 
             <div>
                 <h3>Institucional</h3>
                 <ul>
-                    <li><a href="/sobre">Sobre a NANABOROK <span>›</span></a></li>
-                    <li><a href="/missao">Nossa missão <span>›</span></a></li>
-                    <li><a href="/ideias">Envie uma ideia <span>›</span></a></li>
+                    <li><a href="{{ route('sobrenos') }}">Sobre a NANABOROK <span>›</span></a></li>
+                    <li><a href="{{ route('sobrenos') }}">Nossa missão <span>›</span></a></li>
+                    <li><a href="{{ route('personalizacao') }}">Envie uma ideia <span>›</span></a></li>
                 </ul>
             </div>
 
             <div>
                 <h3>Atendimento</h3>
                 <ul>
-                    <li><a href="/ajuda">Central de ajuda <span>›</span></a></li>
-                    <li><a href="/trocas">Trocas e devoluções <span>›</span></a></li>
-                    <li><a href="/pagamento">Formas de pagamento <span>›</span></a></li>
-                    <li><a href="/prazo-entrega">Prazo de entrega <span>›</span></a></li>
-                    <li><a href="/acompanhar">Acompanhe seu pedido <span>›</span></a></li>
-                    <li><a href="/pedido-confirmado">Pedido confirmado <span>›</span></a></li>
+                    <li><a href="#">Central de ajuda <span>›</span></a></li>
+                    <li><a href="#">Trocas e devoluções <span>›</span></a></li>
+                    <li><a href="#">Formas de pagamento <span>›</span></a></li>
+                    <li><a href="#">Prazo de entrega <span>›</span></a></li>
+                    <li><a href="#">Acompanhe seu pedido <span>›</span></a></li>
+                    <li><a href="#">Pedido confirmado <span>›</span></a></li>
                 </ul>
             </div>
 
             <div>
                 <h3>Minha conta</h3>
                 <ul>
-                    <li><a href="/conta">Minha conta <span>›</span></a></li>
-                    <li><a href="/pedidos">Meus pedidos <span>›</span></a></li>
-                    <li><a href="/favoritos">Meus favoritos <span>›</span></a></li>
-                    <li><a href="/dados">Meus dados <span>›</span></a></li>
-                    <li><a href="/enderecos">Endereços <span>›</span></a></li>
+                    <li><a href="{{ route('perfil') }}">Minha conta <span>›</span></a></li>
+                    <li><a href="{{ route('perfil') }}">Meus pedidos <span>›</span></a></li>
+                    <li><a href="{{ route('perfil') }}">Meus favoritos <span>›</span></a></li>
+                    <li><a href="{{ route('perfil') }}">Meus dados <span>›</span></a></li>
+                    <li><a href="{{ route('perfil') }}">Endereços <span>›</span></a></li>
                 </ul>
             </div>
         </section>
 
         <section class="marca-footer">
             <div class="logo-rodape">
-                <img src="./imagens/barra/logo.jpeg" alt="NANABOROK Clothes">
+                <img src="{{ asset('img/barra/logo.jpeg') }}" alt="NANABOROK Clothes">
             </div>
             <div class="mensagem-marca">
                 <h2>Vista quem você é.<br>Vista NANABOROK.</h2>
