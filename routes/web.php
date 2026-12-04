@@ -53,6 +53,8 @@ Route::get('/sobrenos', function () {
 
 // ===== Pedidos e sugestões =====
 
+Route::get('/projetos/{id}', [SugestaoController::class, 'mostrar'])->name('projetos.show');
+
 Route::middleware('auth')->group(function () {
     Route::get('/personalizacao', function () {
         return view('pedido');
@@ -66,4 +68,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/projetos/detalhe-teste', function () {
         return view('projetos.show');
     });
+
+    Route::post('/sugestoes/{id}/curtir', [SugestaoController::class, 'curtirWeb'])
+    ->name('sugestoes.curtir');
+
+    Route::post('/sugestoes/{id}/apoiar', [SugestaoController::class, 'apoiarWeb'])
+        ->name('sugestoes.apoiar');
 });
