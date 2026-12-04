@@ -17,10 +17,16 @@ class CompraItem extends Model
         'cor',
         'quantidade',
         'preco_unitario',
-        'subtotal'
+        'subtotal',
     ];
 
-    public function compra(): BelongsTo{
+    public function compra(): BelongsTo
+    {
         return $this->belongsTo(Compra::class);
+    }
+
+    public function produto(): BelongsTo
+    {
+        return $this->belongsTo(Produto::class, 'produto_id', 'idproduto');
     }
 }

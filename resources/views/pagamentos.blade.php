@@ -49,7 +49,8 @@
             <label for="cep">CEP
               <a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener">Não sei meu CEP</a>
             </label>
-            <input id="cep" type="text" value="{{ old('cep') }}" placeholder="00000-000" inputmode="numeric" maxlength="9" pattern="\d{5}-\d{3}" title="Digite o CEP no formato 00000-000" required>
+            <input id="cep" type="text" value="{{ old('cep') }}" placeholder="00000-000" inputmode="numeric" maxlength="9" pattern="\d{5}-\d{3}" title="Digite o CEP no formato 00000-000" autocomplete="postal-code" required>
+            <small id="cep-aviso" class="cep-aviso" role="status" hidden></small>
           </div>
           <div class="campo">
             <label for="estado">Estado</label>
@@ -276,7 +277,7 @@
   }
 
   const IBGE = "https://servicodados.ibge.gov.br/api/v1/localidades/estados";
-  fetch(IBGE + "?orderBy=nome").then(r => r.json()).then(lista => {
+  const estadosCarregados = fetch(IBGE + "?orderBy=nome").then(r => r.json()).then(lista => {
     lista.forEach(e => $("estado").add(new Option(e.nome, e.sigla)));
 
     // volta com o estado/cidade preenchidos quando o servidor recusa o formulário
@@ -289,8 +290,8 @@
   function carregarCidades(cidadeSelecionada = "") {
     const uf = $("estado").value;
     $("cidade").length = 1;
-    if (!uf) return;
-    fetch(`${IBGE}/${uf}/municipios?orderBy=nome`).then(r => r.json()).then(lista => {
+    if (!uf) return Promise.resolve();
+    return fetch(`${IBGE}/${uf}/municipios?orderBy=nome`).then(r => r.json()).then(lista => {
       lista.forEach(c => $("cidade").add(new Option(c.nome, c.nome)));
       if (cidadeSelecionada) $("cidade").value = cidadeSelecionada;
     }).catch(() => {});
@@ -298,9 +299,56 @@
 
   $("estado").onchange = () => carregarCidades();
 
+  // ===== Preenche o endereço pelo CEP (ViaCEP) =====
+  let ultimoCepBuscado = "";
+
+  function avisoCep(msg) {
+    $("cep-aviso").textContent = msg;
+    $("cep-aviso").hidden = !msg;
+  }
+
+  async function buscarCep(cep) {
+    if (cep === ultimoCepBuscado) return;
+    ultimoCepBuscado = cep;
+    avisoCep("Buscando endereço...");
+
+    try {
+      const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      const endereco = await resposta.json();
+
+      // o usuário mudou o CEP enquanto a busca acontecia
+      if ($("cep").value.replace(/\D/g, "") !== cep) return;
+
+      if (endereco.erro) {
+        avisoCep("CEP não encontrado. Preencha o endereço manualmente.");
+        return;
+      }
+
+      // CEPs de cidades pequenas às vezes não têm rua/bairro: não apaga o que o usuário digitou
+      if (endereco.logradouro) $("rua").value = endereco.logradouro;
+      if (endereco.bairro) $("bairro").value = endereco.bairro;
+
+      await estadosCarregados;
+      $("estado").value = endereco.uf;
+      await carregarCidades(endereco.localidade);
+
+      avisoCep("");
+      $(endereco.logradouro ? "numero" : "rua").focus();
+    } catch {
+      avisoCep("Não foi possível buscar o CEP agora. Preencha o endereço manualmente.");
+    }
+  }
+
   $("cep").oninput = e => {
     const d = e.target.value.replace(/\D/g, "").slice(0, 8);
     e.target.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
+
+    if (d.length === 8) {
+      buscarCep(d);
+    } else {
+      ultimoCepBuscado = "";
+      avisoCep("");
+    }
   };
 </script>
 @endsection

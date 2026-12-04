@@ -2,21 +2,25 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Cliente extends Authenticatable
 {
+    use HasFactory;
+
     protected $fillable = [
         'nome',
         'email',
         'telefone',
         'cpf',
-        'senha'
+        'senha',
     ];
 
     protected $hidden = ['senha'];
 
-    public function getAuthPassword(){
+    public function getAuthPassword()
+    {
         return $this->senha;
     }
 }

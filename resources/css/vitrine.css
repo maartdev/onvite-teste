@@ -1,3 +1,29 @@
+:root {
+  --azul: #3a3fd6;
+  --azul-claro: #aebfe6;
+  --lavanda: #eeeefb;
+  --navy: #14193a;
+  --cinza: #8a8a94;
+  --borda: #b9b9c2;
+  --fundo: #f0f1f6;
+}
+
+/* Reset e cabeçalho vêm do layouts.app (Tailwind).
+   A fonte e a cor ficam só nas partes da vitrine, para não alterar o cabeçalho do layout. */
+.hero,
+.loja,
+body > footer {
+  font-family: "Lato", "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--navy);
+}
+
+.hero :focus-visible,
+.loja :focus-visible,
+body > footer :focus-visible { outline: 2px solid var(--azul); outline-offset: 2px; }
+
+/* Ícones (Heroicons) no lugar das imagens que não existiam */
+.cupom-icone { width: 28px; height: 28px; color: var(--azul); flex-shrink: 0; }
+.beneficios .beneficio-icone svg { width: 32px; height: 32px; color: #4658cc; }
 
 /* =========================================
    CABEÇALHO
@@ -196,7 +222,7 @@
   align-items: center;
   justify-content: center;
 }
-.produto .foto img { width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .25s; }
+.produto .foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
 .produto a:hover .foto img { transform: scale(1.04); }
 .produto h3 { margin-top: 12px; font-size: 16px; font-weight: 600; }
 .produto .preco { margin-top: 2px; font-size: 18px; font-weight: 700; color: var(--azul); }

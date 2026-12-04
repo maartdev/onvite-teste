@@ -38,12 +38,12 @@
                 <span>Produtos</span>
             </a>
 
-            <a href="#" class="menu-item">
+            <a href="{{ route('adm.aprovacoes') }}" class="menu-item">
                 <i data-lucide="badge-check"></i>
                 <span>Aprovações</span>
             </a>
 
-            <a href="#" class="menu-item">
+            <a href="{{ route('adm.relatorios') }}" class="menu-item">
                 <i data-lucide="hand-coins"></i>
                 <span>Relatórios</span>
             </a>

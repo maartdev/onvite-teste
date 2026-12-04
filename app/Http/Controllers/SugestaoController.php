@@ -152,7 +152,7 @@ class SugestaoController extends Controller
             return response()->json(['mensagem' => 'valor depositado', 'disponibilidade' => $disponivel], 201);
         }
     }
-    
+
     public function vitrine(Request $request)
     {
         $status = $request->input('status', []);
@@ -167,7 +167,7 @@ class SugestaoController extends Controller
             {
                 $query->whereNotNull('liberada_em');
             }
-        
+
         if (in_array('andamento', $status) && ! in_array('aprovada', $status))
             {
                 $query->whereNull('liberada_em');
