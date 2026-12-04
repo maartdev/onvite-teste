@@ -152,7 +152,7 @@ class SugestaoController extends Controller
             return response()->json(['mensagem' => 'valor depositado', 'disponibilidade' => $disponivel], 201);
         }
     }
-    
+
     public function vitrine(Request $request)
     {
         $status = $request->input('status', []);
@@ -167,7 +167,7 @@ class SugestaoController extends Controller
             {
                 $query->whereNotNull('liberada_em');
             }
-        
+
         if (in_array('andamento', $status) && ! in_array('aprovada', $status))
             {
                 $query->whereNull('liberada_em');
@@ -202,6 +202,85 @@ class SugestaoController extends Controller
                 $projetos = $projetos->sortByDesc('curtidas_count');
             }
 
-        return view('projetos.index', compact('projetos', 'status', 'meta', 'ordenar'));
+        $minhasCurtidas = auth()->check()
+        ? Curtida::where('cliente_id', auth()->id())->pluck('sugestao_id')->all()
+        : [];
+        return view('projetos.index', compact('projetos', 'status', 'meta', 'ordenar', 'minhasCurtidas'));
     }
+
+
+    public function curtirWeb(int $id)
+{
+    $sugestao = Sugestao::findOrFail($id);
+
+    $curtida = Curtida::where('cliente_id', auth()->id())
+        ->where('sugestao_id', $sugestao->id)
+        ->first();
+
+    if ($curtida) {
+        $curtida->delete();
+    } else {
+        Curtida::create([
+            'cliente_id' => auth()->id(),
+            'sugestao_id' => $sugestao->id,
+        ]);
+    }
+
+    return redirect()->back();
+}
+
+public function mostrar(int $id)
+{
+    $sugestao = Sugestao::with(['pedido.cliente', 'curtidas'])
+        ->withCount('curtidas')
+        ->findOrFail($id);
+
+    $curtido = auth()->check()
+        ? Curtida::where('cliente_id', auth()->id())
+            ->where('sugestao_id', $sugestao->id)
+            ->exists()
+        : false;
+
+    $valorMinimoApoio = round((float) $sugestao->preco * 0.20, 2);
+
+    return view('projetos.show', compact('sugestao', 'curtido', 'valorMinimoApoio'));
+}
+
+public function apoiarWeb(Request $request, int $id)
+{
+    $sugestao = Sugestao::findOrFail($id);
+
+    if ($sugestao->status !== 'aprovada') {
+        return back()->withErrors(['valor' => 'Esta sugestão ainda não está aberta para apoio.']);
+    }
+
+    if ($sugestao->prazo && now()->greaterThan($sugestao->prazo)) {
+        return back()->withErrors(['valor' => 'O prazo para apoiar este projeto já encerrou.']);
+    }
+
+    $minimo = round((float) $sugestao->preco * 0.20, 2);
+
+    $dados = $request->validate([
+        'valor' => ['required', 'numeric', 'min:' . $minimo],
+    ], [
+        'valor.required' => 'Informe o valor do seu apoio.',
+        'valor.numeric' => 'O valor precisa ser um número válido.',
+        'valor.min' => 'O apoio mínimo é de R$ ' . number_format($minimo, 2, ',', '.') . ' (20% do valor do produto).',
+    ]);
+
+    Deposito::create([
+        'cliente_id' => auth()->id(),
+        'sugestao_id' => $sugestao->id,
+        'valor' => round((float) $dados['valor'], 2),
+    ]);
+
+    $liberada = $sugestao->liberarMeta();
+
+    $mensagem = $liberada
+        ? 'Apoio registrado! A meta do projeto foi atingida e ele está liberado para virar produto da loja (com desconto para quem apoiou).'
+        : 'Apoio registrado com sucesso! Se a meta não for atingida até o prazo, o projeto não vira produto e seu reembolso será feito em NanaCash.';
+
+    return back()->with('sucesso', $mensagem);
+}
+
 }
