@@ -1,11 +1,14 @@
 @extends('layouts.app')
 
+@section('titulo', 'Pedido Confirmado')
 @section('sem_categorias', true)
 
-@section('conteudo')
-
+@section('pagina_css')
     @vite('resources/css/confirmacao_pedido.css')
-    <main>
+@endsection
+
+@section('conteudo')
+    <main class="pagina-confirmacao">
 
         <section class="cartao-confirmacao">
 
@@ -15,18 +18,15 @@
                 <span>&#10004;</span>
             </div>
 
-            <p>
+            <p class="mensagem-confirmacao">
                 Seu pedido nº {{ $compra->id }} chegará em breve!
             </p>
 
-            <button
-                type="button"
-                onclick="window.location.href='{{ route('personalizacao') }}'"
-            >
+            <a href="{{ route('personalizacao') }}" class="btn-confirmar">
                 &#128161; Envie uma Ideia!
-            </button>
+            </a>
 
-            <p>
+            <p class="analise">
                 Tem alguma sugestão? Conte para gente!<br>
                 Sua ideia pode virar um produto em nossa Loja!
             </p>
