@@ -26,6 +26,10 @@
                 &#128161; Envie uma Ideia!
             </a>
 
+            <a href="{{ route('vitrine') }}" class="btn-confirmar">
+                Continuar comprando!
+            </a>
+
             <p class="analise">
                 Tem alguma sugestão? Conte para gente!<br>
                 Sua ideia pode virar um produto em nossa Loja!
